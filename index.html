@@ -13,7 +13,524 @@
   <div id="root"></div>
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
-    // Yahan apna PREPNOVA App code paste karein (import lines aur lucide-react import hata kar)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PREPNOVA — Study & Exam Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const STORAGE_KEY = 'prepnova_core_v1';
+    const DEFAULT_FEED_URL =
+      'https://raw.githubusercontent.com/yashikayadav1609-cloud/prepnova/main/updates.json';
+
+    const EXAMS = {
+      'AHC RO': { label: 'AHC RO / ARO', marking: 'Stage-III Typing + Mains', hasMains: true, hasTyping: true },
+      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', hasMains: false, hasTyping: false },
+      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', hasMains: false, hasTyping: false },
+      'JEE': { label: 'JEE', marking: '+4 / -1', hasMains: false, hasTyping: false },
+    };
+
+    const INITIAL_DATA = {
+      autoFeedUrl: DEFAULT_FEED_URL,
+      notifications: [
+        {
+          id: 'n1',
+          exam: 'AHC RO',
+          type: 'Exam Alert',
+          title: 'AHC RO/ARO Exam Pattern & Typing Notice',
+          lastDate: 'Upcoming',
+          link: 'https://www.allahabadhighcourt.in/',
+          summary: 'Verify official syllabus, translation/precis format, and 50M typing rules.',
+        },
+        {
+          id: 'n2',
+          exam: 'SSC CGL Mains',
+          type: 'New Vacancy',
+          title: 'SSC CGL Tier-II Schedule & Admit Card Check',
+          lastDate: 'Check Official',
+          link: 'https://ssc.gov.in/',
+          summary: 'Section-wise mock analysis and computer qualifying practice.',
+        },
+        {
+          id: 'n3',
+          exam: 'UPSI',
+          type: 'New Vacancy',
+          title: 'UP Police SI Recruitment & Mool Vidhi Update',
+          lastDate: 'Check Official',
+          link: 'https://uppbpb.gov.in/',
+          summary: 'No negative marking (+2.5 / 0); focus on Constitution & Hindi.',
+        },
+        {
+          id: 'n4',
+          exam: 'JEE',
+          type: 'Exam Alert',
+          title: 'JEE Main Session Notice & Syllabus Check',
+          lastDate: 'Check Official',
+          link: 'https://jeemain.nta.nic.in/',
+          summary: '+4 / -1 marking scheme; revise NCERT & high-yield PYQs.',
+        },
+      ],
+      books: [
+        {
+          id: 'b1',
+          exam: 'AHC RO',
+          title: 'Legal & Administrative Terms (Hindi - English)',
+          content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification\nन्यायपालिका — Judiciary',
+        },
+        {
+          id: 'b2',
+          exam: 'UPSI',
+          title: 'Constitution Quick Notes',
+          content: 'Article 14: Equality before law\nArticle 21: Protection of life and personal liberty\nArticle 32: Constitutional remedies',
+        },
+        {
+          id: 'b3',
+          exam: 'SSC CGL Mains',
+          title: 'Quant & Reasoning Revision Sheet',
+          content: 'Mode = 3(Median) - 2(Mean)\nTrack accuracy before speed in Tier-II.',
+        },
+        {
+          id: 'b4',
+          exam: 'JEE',
+          title: 'Physics & Math Formula Digest',
+          content: 'Check units, boundary conditions, and sign conventions in every mock.',
+        },
+      ],
+      syllabus: {
+        'AHC RO': ['UP GK & History', 'English & Hindi Translation', 'Computer & Typing'],
+        'SSC CGL Mains': ['Quantitative Aptitude', 'Reasoning & General Awareness', 'English & Computer'],
+        'UPSI': ['Mool Vidhi & Constitution', 'Hindi & GK', 'Numerical & Mental Ability'],
+        'JEE': ['Physics Mechanics & Electrodynamics', 'Calculus & Algebra', 'Physical & Organic Chemistry'],
+      },
+      timetable: [
+        { id: 't1', slot: '06:30 - 09:00', task: 'Core Concept & Notes', done: false },
+        { id: 't2', slot: '10:00 - 12:00', task: 'PYQ / Mock Practice', done: false },
+        { id: 't3', slot: '16:00 - 17:30', task: 'Error Log & Revision', done: false },
+      ],
+    };
+
+    const isSafeHttpsUrl = (url) => {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    };
+
+    function App() {
+      const [exam, setExam] = useState('AHC RO');
+      const [tab, setTab] = useState('alerts');
+      const [lang, setLang] = useState('HI+EN');
+      const [filterType, setFilterType] = useState('ALL');
+      const [searchBook, setSearchBook] = useState('');
+      const [activeBook, setActiveBook] = useState(null);
+      const [statusMsg, setStatusMsg] = useState('');
+      const [syncing, setSyncing] = useState(false);
+
+      // Admin state (no hardcoded passcode in code; unlock via local session toggle or future Auth)
+      const [adminUnlocked, setAdminUnlocked] = useState(false);
+      const [newAlert, setNewAlert] = useState({ title: '', type: 'New Vacancy', link: 'https://', lastDate: '' });
+
+      // Typing test state (AHC RO)
+      const samplePassage =
+        'Accuracy matters more than raw speed in administrative typing evaluations. Read each line carefully and maintain steady rhythm.';
+      const [typedText, setTypedText] = useState('');
+
+      // Mains lab state (AHC RO)
+      const [mainsDraft, setMainsDraft] = useState('');
+
+      const [data, setData] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? { ...INITIAL_DATA, ...JSON.parse(saved) } : INITIAL_DATA;
+        } catch {
+          return INITIAL_DATA;
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch {}
+      }, [data]);
+
+      const notify = (msg) => {
+        setStatusMsg(msg);
+        setTimeout(() => setStatusMsg(''), 3500);
+      };
+
+      const syncFeed = async () => {
+        const url = (data.autoFeedUrl || '').trim();
+        if (!isSafeHttpsUrl(url)) {
+          notify('Use a valid https:// JSON feed URL.');
+          return;
+        }
+        setSyncing(true);
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Fetch failed');
+          const json = await res.json();
+          setData((prev) => ({
+            ...prev,
+            notifications: Array.isArray(json.notifications) ? json.notifications : prev.notifications,
+            books: Array.isArray(json.books) ? json.books : prev.books,
+          }));
+          notify('Synced updates.json successfully.');
+        } catch {
+          notify('Could not sync updates.json. Check URL or CORS.');
+        } finally {
+          setSyncing(false);
+        }
+      };
+
+      const visibleAlerts = useMemo(() => {
+        return data.notifications.filter((n) => {
+          const examMatch = adminUnlocked || n.exam === exam;
+          const typeMatch = filterType === 'ALL' || n.type === filterType;
+          return examMatch && typeMatch;
+        });
+      }, [data.notifications, exam, filterType, adminUnlocked]);
+
+      const visibleBooks = useMemo(() => {
+        const q = searchBook.trim().toLowerCase();
+        return data.books.filter((b) => {
+          const examMatch = adminUnlocked || b.exam === exam;
+          const qMatch = !q || b.title.toLowerCase().includes(q) || b.content.toLowerCase().includes(q);
+          return examMatch && qMatch;
+        });
+      }, [data.books, exam, searchBook, adminUnlocked]);
+
+      const addAlert = (e) => {
+        e.preventDefault();
+        if (!adminUnlocked) return;
+        if (!newAlert.title.trim() || !isSafeHttpsUrl(newAlert.link.trim())) {
+          notify('Title and a valid https:// link are required.');
+          return;
+        }
+        const entry = {
+          id: 'n-' + Date.now(),
+          exam,
+          type: newAlert.type,
+          title: newAlert.title.trim(),
+          lastDate: newAlert.lastDate.trim() || 'Check Official',
+          link: newAlert.link.trim(),
+          summary: 'Added via PREPNOVA Admin panel.',
+        };
+        setData((prev) => ({ ...prev, notifications: [entry, ...prev.notifications] }));
+        setNewAlert({ title: '', type: 'New Vacancy', link: 'https://', lastDate: '' });
+        notify('Alert published.');
+      };
+
+      const toggleTask = (id) => {
+        setData((prev) => ({
+          ...prev,
+          timetable: prev.timetable.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+        }));
+      };
+
+      const typingStats = useMemo(() => {
+        const words = typedText.trim() ? typedText.trim().split(/\s+/).length : 0;
+        let correct = 0;
+        for (let i = 0; i < typedText.length; i++) {
+          if (typedText[i] === samplePassage[i]) correct++;
+        }
+        const acc = typedText.length ? Math.round((correct / typedText.length) * 100) : 100;
+        return { words, acc };
+      }, [typedText]);
+
+      const examMeta = EXAMS[exam];
+
+      return (
+        <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-white">PREPNOVA</h1>
+              <p className="text-xs text-slate-400">
+                {examMeta.label} • {examMeta.marking} • {lang === 'HI+EN' ? 'Hindi / English' : lang}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm"
+              >
+                <option value="HI+EN">Bilingual (HI/EN)</option>
+                <option value="EN">English</option>
+                <option value="HI">Hindi</option>
+              </select>
+              <button
+                onClick={() => setAdminUnlocked((v) => !v)}
+                className={`px-3 py-1.5 rounded text-sm font-medium border ${
+                  adminUnlocked
+                    ? 'bg-emerald-950 border-emerald-600 text-emerald-300'
+                    : 'bg-slate-900 border-slate-700 text-slate-200'
+                }`}
+              >
+                {adminUnlocked ? 'Admin Mode: ON' : 'Admin Mode: OFF'}
+              </button>
+            </div>
+          </header>
+
+          {statusMsg && (
+            <div className="bg-sky-950/70 border border-sky-700 text-sky-200 px-4 py-2.5 rounded text-sm">
+              {statusMsg}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {Object.keys(EXAMS).map((key) => (
+              <button
+                key={key}
+                onClick={() => {
+                  setExam(key);
+                  if (!EXAMS[key].hasTyping && tab === 'typing') setTab('alerts');
+                  if (!EXAMS[key].hasMains && tab === 'mains') setTab('alerts');
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-sm font-medium ${
+                  exam === key ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+
+          <nav className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            {[
+              ['alerts', 'Notifications'],
+              ['books', 'Books Library'],
+              ['syllabus', 'Syllabus'],
+              ['plan', 'Daily Plan'],
+              ...(examMeta.hasTyping ? [['typing', 'Typing Test']] : []),
+              ...(examMeta.hasMains ? [['mains', 'Mains Lab']] : []),
+              ['feed', 'Sync Feed'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                className={`px-3 py-1.5 rounded text-sm ${
+                  tab === id ? 'bg-slate-100 text-slate-950 font-semibold' : 'bg-slate-900 text-slate-300'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          {tab === 'alerts' && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-2">
+                  {['ALL', 'New Vacancy', 'Exam Alert'].map((f) => (
+                    <button
+                      key={f}
+                      onClick={() => setFilterType(f)}
+                      className={`px-3 py-1 rounded text-xs ${
+                        filterType === f ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={syncFeed}
+                  disabled={syncing}
+                  className="px-3 py-1.5 rounded text-xs bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50"
+                >
+                  {syncing ? 'Syncing...' : 'Sync updates.json'}
+                </button>
+              </div>
+
+              {adminUnlocked && (
+                <form onSubmit={addAlert} className="grid md:grid-cols-4 gap-2 bg-slate-900 p-3 rounded border border-slate-800">
+                  <input
+                    value={newAlert.title}
+                    onChange={(e) => setNewAlert({ ...newAlert, title: e.target.value })}
+                    placeholder="Alert title"
+                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
+                  />
+                  <select
+                    value={newAlert.type}
+                    onChange={(e) => setNewAlert({ ...newAlert, type: e.target.value })}
+                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
+                  >
+                    <option>New Vacancy</option>
+                    <option>Exam Alert</option>
+                  </select>
+                  <input
+                    value={newAlert.link}
+                    onChange={(e) => setNewAlert({ ...newAlert, link: e.target.value })}
+                    placeholder="https://official-link"
+                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
+                  />
+                  <button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded px-3 py-1.5 text-sm font-medium">
+                    Publish Alert
+                  </button>
+                </form>
+              )}
+
+              <div className="grid md:grid-cols-2 gap-3">
+                {visibleAlerts.map((n) => (
+                  <div key={n.id} className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span>{n.exam} • {n.type}</span>
+                      <span>Last Date: {n.lastDate || 'N/A'}</span>
+                    </div>
+                    <h3 className="font-semibold text-white">{n.title}</h3>
+                    <p className="text-sm text-slate-300">{n.summary}</p>
+                    {isSafeHttpsUrl(n.link) && (
+                      <a
+                        href={n.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-xs text-indigo-400 hover:underline"
+                      >
+                        Official Link →
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {tab === 'books' && (
+            <section className="space-y-4">
+              <input
+                value={searchBook}
+                onChange={(e) => setSearchBook(e.target.value)}
+                placeholder="Search books or notes..."
+                className="w-full md:w-80 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
+              />
+              <div className="grid md:grid-cols-2 gap-3">
+                {visibleBooks.map((b) => (
+                  <div key={b.id} className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
+                    <div className="text-xs text-slate-400">{b.exam}</div>
+                    <h3 className="font-semibold text-white">{b.title}</h3>
+                    <button
+                      onClick={() => setActiveBook(b)}
+                      className="text-xs px-3 py-1.5 rounded bg-indigo-600 text-white"
+                    >
+                      Open Reader
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {activeBook && (
+                <div className="bg-slate-900 border border-indigo-500/60 rounded p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-white">{activeBook.title}</h4>
+                    <button onClick={() => setActiveBook(null)} className="text-xs text-slate-400 hover:text-white">
+                      Close
+                    </button>
+                  </div>
+                  <pre className="whitespace-pre-wrap text-sm text-slate-200 font-sans">{activeBook.content}</pre>
+                </div>
+              )}
+            </section>
+          )}
+
+          {tab === 'syllabus' && (
+            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
+              <h2 className="font-semibold text-white">{exam} Syllabus Modules</h2>
+              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
+                {(data.syllabus[exam] || []).map((topic) => (
+                  <li key={topic}>{topic}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {tab === 'plan' && (
+            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
+              <h2 className="font-semibold text-white">Daily Timetable</h2>
+              {data.timetable.map((item) => (
+                <label key={item.id} className="flex items-center gap-3 text-sm py-1 cursor-pointer">
+                  <input type="checkbox" checked={item.done} onChange={() => toggleTask(item.id)} />
+                  <span className="text-slate-400">{item.slot}</span>
+                  <span className={item.done ? 'line-through text-slate-500' : 'text-slate-100'}>{item.task}</span>
+                </label>
+              ))}
+            </section>
+          )}
+
+          {tab === 'typing' && examMeta.hasTyping && (
+            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
+              <div className="flex justify-between text-sm text-slate-300">
+                <span>AHC RO Typing Practice</span>
+                <span>Words: {typingStats.words} • Accuracy: {typingStats.acc}%</span>
+              </div>
+              <p className="text-sm bg-slate-950 p-3 rounded border border-slate-800 text-slate-200">
+                {samplePassage}
+              </p>
+              <textarea
+                rows="4"
+                value={typedText}
+                onChange={(e) => setTypedText(e.target.value)}
+                placeholder="Start typing here..."
+                className="w-full bg-slate-950 border border-slate-700 rounded p-3 text-sm"
+              />
+            </section>
+          )}
+
+          {tab === 'mains' && examMeta.hasMains && (
+            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
+              <h2 className="font-semibold text-white">AHC RO Mains Translation / Precis Draft</h2>
+              <textarea
+                rows="6"
+                value={mainsDraft}
+                onChange={(e) => setMainsDraft(e.target.value)}
+                placeholder="Write your translation, precis, or essay draft..."
+                className="w-full bg-slate-950 border border-slate-700 rounded p-3 text-sm"
+              />
+              <div className="text-xs text-slate-400">
+                Words: {mainsDraft.trim() ? mainsDraft.trim().split(/\s+/).length : 0}
+              </div>
+            </section>
+          )}
+
+          {tab === 'feed' && (
+            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
+              <h2 className="font-semibold text-white">Automated JSON Feed (updates.json)</h2>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  value={data.autoFeedUrl}
+                  onChange={(e) => setData((prev) => ({ ...prev, autoFeedUrl: e.target.value }))}
+                  className="flex-1 min-w-[260px] bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm"
+                />
+                <button
+                  onClick={syncFeed}
+                  disabled={syncing}
+                  className="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-sm"
+                >
+                  {syncing ? 'Syncing...' : 'Sync Now'}
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>
