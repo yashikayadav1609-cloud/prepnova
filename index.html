@@ -1,519 +1,494 @@
+HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PREPNOVA — Command Center</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: #faf8f5; color: #18181b; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #faf8f5; color: #18181b; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    header { background: #0b0b0d; color: #fff; border-bottom: 3px solid #e11d2e; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 18px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #27272a; padding-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ef233c, #b91c1c); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+    .brand-name { font-weight: 900; font-size: 18px; letter-spacing: .5px; }
+    .brand-name span { color: #ef4444; }
+    .sub { font-size: 11px; color: #a1a1aa; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, input[type="text"], textarea { font-family: inherit; font-size: 13px; border-radius: 8px; border: 1px solid #d4d4d8; padding: 8px 10px; }
+    header select, header input { background: #16161a; border-color: #3f3f46; color: #fff; }
+    .btn { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+    .btn-red { background: #e11d2e; color: #fff; }
+    .btn-dark { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
+    .btn-light { background: #fff; color: #18181b; border: 1px solid #d4d4d8; }
+    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 8px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #2a1215; border: 1px solid #7f1d1d; color: #f87171; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; }
+    h1 span { color: #ef4444; }
+    .kpis { display: flex; gap: 10px; }
+    .kpi { background: #16161a; border: 1px solid #27272a; border-radius: 10px; padding: 10px 16px; min-width: 110px; }
+    .kpi small { display: block; font-size: 10px; color: #a1a1aa; text-transform: uppercase; font-weight: 700; }
+    .kpi strong { font-size: 22px; font-weight: 900; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
+    nav button { background: transparent; color: #d4d4d8; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    nav button.active { background: #e11d2e; color: #fff; }
+    nav button:hover:not(.active) { background: #27272a; color: #fff; }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 18px 40px; }
+    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #f4f4f5; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 700; }
+    .toast { background: #18181b; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .bar { width: 100%; height: 10px; background: #f4f4f5; border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .bar > div { height: 100%; background: #e11d2e; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e7e5e4; border-radius: 10px; margin-bottom: 8px; }
+    .done { text-decoration: line-through; color: #a1a1aa; }
+    textarea { width: 100%; }
+    .opt { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #d4d4d8; background: #faf8f5; cursor: pointer; font-size: 13px; }
+    .opt.sel { background: #18181b; color: #fff; border-color: #18181b; }
+    .opt.right { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
+    .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .exp { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border-left: 3px solid #e11d2e; font-size: 12.5px; color: #334155; }
+    .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 13px; color: #78350f; }
+    pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e5e4; padding: 12px; border-radius: 10px; font-size: 13px; margin: 8px 0 0; line-height: 1.55; }
+    a { color: #e11d2e; font-weight: 700; text-decoration: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">P</div>
+          <div>
+            <div class="brand-name">PREP<span>NOVA</span></div>
+            <div class="sub">Zero-CDN Build • <span id="lblProfile">Profile</span>: <span id="activeProfile" class="mono">student_1</span></div>
+          </div>
+        </div>
+        <div class="controls">
+          <select id="examSelect">
+            <option value="SSC CGL Mains">SSC CGL Mains (+3 / -1)</option>
+            <option value="AHC RO">AHC RO/ARO (+1 / 0)</option>
+            <option value="UPSI">UPSI (+2.5 / 0)</option>
+            <option value="JEE">JEE (+4 / -1)</option>
+          </select>
+          <input type="text" id="profileInput" value="student_1" style="width:105px" />
+          <button class="btn btn-dark" onclick="switchProfile()">Switch</button>
+          <button class="btn btn-dark" id="langBtn" onclick="toggleLang()">EN / HI</button>
+          <button class="btn btn-dark" id="adminBtn" onclick="toggleAdmin()">Admin OFF</button>
+        </div>
+      </div>
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+      <div class="hero">
+        <div>
+          <span class="badge" id="lblTarget">Active Target</span>
+          <h1><span id="heroExam" style="color:#fff">SSC CGL Mains</span> <span>Command Center</span></h1>
+          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • 9-Year English PYQ &amp; Learning Pack Loaded</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts" style="color:#ef4444">0</strong></div>
+          <div class="kpi"><small id="lblBooks">Books Ready</small><strong id="kpiBooks">0</strong></div>
+        </div>
+      </div>
 
-    const FEED_URL_DEFAULT = 'https://raw.githubusercontent.com/yashikayadav1609-cloud/prepnova/main/updates.json';
+      <nav id="navTabs"></nav>
+    </div>
+  </header>
 
+  <main>
+    <div id="toast" class="toast"></div>
+    <div id="view"></div>
+  </main>
+
+  <script>
     const EXAMS = {
-      'AHC RO': { label: 'AHC RO/ARO', marking: 'Stage-III + Mains', hasTyping: true, hasMains: true },
-      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', hasTyping: false, hasMains: false },
-      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', hasTyping: false, hasMains: false },
-      'JEE': { label: 'JEE', marking: '+4 / -1', hasTyping: false, hasMains: false },
+      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', pos: 3, neg: 1 },
+      'AHC RO': { label: 'AHC RO/ARO', marking: '+1 / 0', pos: 1, neg: 0 },
+      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', pos: 2.5, neg: 0 },
+      'JEE': { label: 'JEE Main', marking: '+4 / -1', pos: 4, neg: 1 }
     };
 
-    const INITIAL_SHARED = {
-      feedUrl: FEED_URL_DEFAULT,
-      updatedAt: null,
-      notifications: [
-        { id: 'n1', exam: 'AHC RO', type: 'Exam Alert', title: 'AHC RO/ARO Pattern & Typing Check', lastDate: 'Upcoming', link: 'https://www.allahabadhighcourt.in/', summary: 'Verify typing rules, translation, precis, and essay guidelines.' },
-        { id: 'n2', exam: 'SSC CGL Mains', type: 'New Vacancy', title: 'SSC CGL Tier-II Schedule & Notice', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: 'Track Section-I/II mocks and computer qualifying prep.' },
-        { id: 'n3', exam: 'UPSI', type: 'New Vacancy', title: 'UP Police SI Recruitment Update', lastDate: 'Check Official', link: 'https://uppbpb.gov.in/', summary: 'No negative marking (+2.5 / 0); revise Constitution & Hindi.' },
-        { id: 'n4', exam: 'JEE', type: 'Exam Alert', title: 'JEE Main Session Notice', lastDate: 'Upcoming', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking; revise NCERT & PYQs.' },
-      ],
-      books: [
-        { id: 'b1', exam: 'AHC RO', title: 'Legal Terminology (HI/EN)', content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification' },
-        { id: 'b2', exam: 'SSC CGL Mains', title: 'Quant & Reasoning Sheet', content: 'Mode = 3(Median) - 2(Mean)\nAccuracy before speed.' },
-      ],
-    };
+    const NOTIFS = [
+      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II English Strategy (45 Qs × 3M)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: 'English carries 135 marks (+3 / -1). Focus on RC, Cloze Test, Voice, Narration, PQRS & Error Spotting.' },
+      { id: 'n2', exam: 'AHC RO', type: 'Exam Alert', title: 'AHC RO/ARO Pattern & Typing Check', lastDate: 'Upcoming', link: 'https://www.allahabadhighcourt.in/', summary: '500-word English typing (50M, 20 Min) + Translation, Precis & Essay.' },
+      { id: 'n3', exam: 'UPSI', type: 'New Vacancy', title: 'UP Police SI Recruitment Update', lastDate: 'Check Official', link: 'https://uppbpb.gov.in/', summary: 'No negative marking (+2.5 / 0). Focus on Mool Vidhi & Constitution.' },
+      { id: 'n4', exam: 'JEE', type: 'Exam Alert', title: 'JEE Main Session Notice', lastDate: 'Upcoming', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking. Revise NCERT & high-yield PYQs.' }
+    ];
 
-    const INITIAL_USER_STATE = {
-      exam: 'AHC RO',
-      lang: 'HI+EN',
+    const BOOKS = [
+      {
+        id: 'b_eng_rules', exam: 'SSC CGL Mains', title: '1. Golden Grammar Rules (Error Spotting & Improvement)',
+        content:
+          '• No sooner ... than / Hardly or Scarcely ... when (use inversion: had + subject + V3).\n' +
+          '• Neither of / Either of / Each of / One of + Plural Noun + Singular Verb.\n' +
+          '• Along with / Together with / As well as: verb agrees with the FIRST subject.\n' +
+          '• Lest ... should (never use "not" after lest).\n' +
+          '• Conditional Type 3: If + Subject + had + V3, Subject + would have + V3.\n' +
+          '• Prefer / Senior / Junior / Superior / Prior take "to", not "than".\n' +
+          '• Since (point of time) vs For (duration of time) — use with Perfect/Perfect Continuous.'
+      },
+      {
+        id: 'b_eng_voice', exam: 'SSC CGL Mains', title: '2. Active–Passive & Narration Cheat Sheet',
+        content:
+          '• Simple Present (V1/V5) → is/am/are + V3\n' +
+          '• Simple Past (V2) → was/were + V3\n' +
+          '• Present/Past Perfect (has/have/had + V3) → has/have/had + been + V3\n' +
+          '• Continuous (is/was + V-ing) → is/was + being + V3\n' +
+          '• Modals (can/will/must + V1) → modal + be + V3\n' +
+          '• Narration Time Shifts: now→then, today→that day, yesterday→the previous day, tomorrow→the next day, ago→before.'
+      },
+      {
+        id: 'b_eng_vocab', exam: 'SSC CGL Mains', title: '3. High-Frequency Idioms & One-Word Pack',
+        content:
+          'IDIOMS:\n' +
+          '• Bite the bullet — Face a tough situation bravely\n' +
+          '• Burn the midnight oil — Work/study late into the night\n' +
+          '• Break the ice — Start a conversation in an awkward setting\n' +
+          '• Call it a day — Stop working for the day\n' +
+          '• Once in a blue moon — Very rarely\n' +
+          '• Under the weather — Feeling unwell\n\n' +
+          'ONE-WORD SUBSTITUTIONS:\n' +
+          '• Altruist — One who selflessly helps others\n' +
+          '• Bureaucracy — Government run by officials\n' +
+          '• Ephemeral — Lasting for a very short time\n' +
+          '• Ubiquitous — Present everywhere\n' +
+          '• Philanthropist — Lover of mankind'
+      },
+      {
+        id: 'b_eng_rc', exam: 'SSC CGL Mains', title: '4. RC, Cloze Test & PQRS Strategy',
+        content:
+          '• Cloze Test: Read the full paragraph first to lock the tense & tone (+ve / -ve).\n' +
+          '• PQRS: Find the independent opening noun sentence, then pair pronouns (he/this/they) with their nouns.\n' +
+          '• RC: Read questions quickly first, eliminate extreme options ("only", "never", "always").\n' +
+          '• Accuracy Rule (+3/-1): Avoid blind guesses when all 4 options look unfamiliar.'
+      },
+      { id: 'b1', exam: 'AHC RO', title: 'High Court Legal Glossary (HI/EN)', content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification\nन्यायपालिका — Judiciary' },
+      { id: 'b3', exam: 'UPSI', title: 'Constitution Quick Articles Digest', content: 'Article 14: Equality before law\nArticle 19: Six freedoms\nArticle 21: Life & personal liberty\nArticle 32: Constitutional Remedies' },
+      { id: 'b4', exam: 'JEE', title: 'JEE Formula Capsule', content: 'λ ≈ 12.27 / √V Å\nK_max = hv - φ₀' }
+    ];
+
+    // 2017-2025 pattern-based SSC CGL Mains English PYQ-style practice bank
+    const PYQS = [
+      { id: 'e1', year: '2025', exam: 'SSC CGL Mains', tag: 'Voice', q: 'Active/Passive: "The committee has approved the revised marking scheme."', opts: ['The revised marking scheme is approved by the committee.', 'The revised marking scheme has been approved by the committee.', 'The committee approved the revised marking scheme.', 'The revised marking scheme had been approved.'], ans: 1, exp: 'Present Perfect (has + V3) converts to "has been + V3".' },
+      { id: 'e2', year: '2025', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Find the error: "Each of the candidates / have submitted / the required documents / on time."', opts: ['Each of the candidates', 'have submitted', 'the required documents', 'on time'], ans: 1, exp: '"Each of + plural noun" takes a singular verb ("has submitted").' },
+      { id: 'e3', year: '2024', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Error Spotting: "No sooner had the notification been released than the aspirants began revising."', opts: ['No error', 'Replace than with when', 'Replace had with have', 'Replace began with begin'], ans: 0, exp: '"No sooner ... than" with inverted auxiliary ("had + subject + V3") is grammatically correct.' },
+      { id: 'e4', year: '2024', exam: 'SSC CGL Mains', tag: 'Narration', q: 'Indirect Speech: He said to me, "I will finish the mock test tomorrow."', opts: ['He told me that he will finish the mock test tomorrow.', 'He told me that he would finish the mock test the next day.', 'He said me that he would finish the mock test the next day.', 'He told me I would finish the mock test today.'], ans: 1, exp: '"said to" → "told", "will" → "would", "tomorrow" → "the next day".' },
+      { id: 'e5', year: '2023', exam: 'SSC CGL Mains', tag: 'Idiom', q: 'Idiom: "Bite the bullet" means:', opts: ['Run away from danger', 'Face a difficult situation bravely', 'Speak rudely', 'Celebrate too early'], ans: 1, exp: 'To bite the bullet means to endure a tough or unavoidable task with courage.' },
+      { id: 'e6', year: '2023', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Sentence Improvement: "The manager, along with his assistants, are attending the meeting."', opts: ['were attending', 'is attending', 'have been attending', 'No improvement'], ans: 1, exp: 'With "along with", the verb agrees with the first subject ("The manager" → singular "is attending").' },
+      { id: 'e7', year: '2022', exam: 'SSC CGL Mains', tag: 'One-Word', q: 'One-word substitution: A government run by state officials.', opts: ['Democracy', 'Bureaucracy', 'Autocracy', 'Plutocracy'], ans: 1, exp: 'Bureaucracy = rule by officials/departments.' },
+      { id: 'e8', year: '2022', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'Antonym of "EPHEMERAL":', opts: ['Brief', 'Permanent', 'Fragile', 'Temporary'], ans: 1, exp: 'Ephemeral means short-lived; its opposite is permanent.' },
+      { id: 'e9', year: '2021', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'Synonym of "CANDID":', opts: ['Frank', 'Secretive', 'Harsh', 'Lazy'], ans: 0, exp: 'Candid means truthful, straightforward, and frank.' },
+      { id: 'e10', year: '2021', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Fill in the blank: "Walk carefully lest you ______ fall."', opts: ['will', 'would', 'should', 'do not'], ans: 2, exp: '"Lest" is always followed by "should" (and never takes "not").' },
+      { id: 'e11', year: '2020', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Fill in the blank: "If she ______ harder, she would have cleared Tier-II."', opts: ['worked', 'has worked', 'had worked', 'works'], ans: 2, exp: 'Third conditional: If + had + V3 → would have + V3.' },
+      { id: 'e12', year: '2020', exam: 'SSC CGL Mains', tag: 'Idiom', q: 'Idiom: "Burn the midnight oil" means:', opts: ['Waste resources', 'Work or study late into the night', 'Get angry quickly', 'Travel at night'], ans: 1, exp: 'Studying/working late at night.' },
+      { id: 'e13', year: '2019', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Find the error: "He is senior / than me / by five years / in the department."', opts: ['He is senior', 'than me', 'by five years', 'No error'], ans: 1, exp: 'Adjectives ending in -ior (senior, junior, superior, prior) take "to", not "than".' },
+      { id: 'e14', year: '2019', exam: 'SSC CGL Mains', tag: 'One-Word', q: 'One-word substitution: One who is present everywhere.', opts: ['Omniscient', 'Omnipotent', 'Omnipresent', 'Optimist'], ans: 2, exp: 'Omnipresent = present everywhere; Omniscient = all-knowing; Omnipotent = all-powerful.' },
+      { id: 'e15', year: '2018', exam: 'SSC CGL Mains', tag: 'Spelling', q: 'Choose the correctly spelt word:', opts: ['Accomodation', 'Accommodation', 'Acommodation', 'Accommadation'], ans: 1, exp: 'Double "c" and double "m": Ac-com-mo-da-tion.' },
+      { id: 'e16', year: '2018', exam: 'SSC CGL Mains', tag: 'Voice', q: 'Active/Passive: "Open the door."', opts: ['The door is opened.', 'Let the door be opened.', 'You are told to door open.', 'The door was opened.'], ans: 1, exp: 'Imperative commands use "Let + object + be + V3".' },
+      { id: 'e17', year: '2017', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Find the error: "He has been living / in Agra / since five years."', opts: ['He has been living', 'in Agra', 'since five years', 'No error'], ans: 2, exp: 'Use "for" for a duration of time ("for five years").' },
+      { id: 'e18', year: '2017', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'One-word substitution: A lover of mankind.', opts: ['Misanthrope', 'Philanthropist', 'Pessimist', 'Stoic'], ans: 1, exp: 'Philanthropist = lover of mankind; Misanthrope = hater of mankind.' },
+      { id: 'q_ahc', year: '2024', exam: 'AHC RO', tag: 'Legal', q: 'In legal drafting, "अधिसूचना" translates to:', opts: ['Petition', 'Notification', 'Judgment', 'Hearing'], ans: 1, exp: 'अधिसूचना = Notification; याचिका = Petition; सुनवाई = Hearing.' },
+      { id: 'q_upsi', year: '2023', exam: 'UPSI', tag: 'Polity', q: 'Which Article is the "Heart and Soul" of the Constitution?', opts: ['Article 14', 'Article 19', 'Article 21', 'Article 32'], ans: 3, exp: 'Dr. B. R. Ambedkar described Article 32 (Constitutional Remedies) as the heart and soul of the Constitution.' }
+    ];
+
+    const TABS = [
+      ['pyq', 'PYQ Arena', 'PYQ टेस्ट'],
+      ['books', 'Books & Notes', 'किताबें & नोट्स'],
+      ['alerts', 'Notifications', 'सूचनाएं'],
+      ['syllabus', 'Syllabus', 'सिलेबस'],
+      ['plan', 'Timetable & Auto Plan', 'टाइमटेबल'],
+      ['mains', 'Mains & Typing', 'मेंस & टाइपिंग'],
+      ['vault', 'Docs & Privacy', 'प्राइवेसी वॉल्ट'],
+      ['backup', 'JSON Backup', 'बैकअप']
+    ];
+
+    const DEFAULT_USER = {
+      exam: 'SSC CGL Mains',
+      lang: 'EN',
       syllabus: {
+        'SSC CGL Mains': [
+          { id: 'sc1', topic: 'English: Error Spotting & Golden Rules', done: false },
+          { id: 'sc2', topic: 'English: Active/Passive Voice & Narration', done: false },
+          { id: 'sc3', topic: 'English: Idioms, One-Word & Vocab (2017–2025)', done: false },
+          { id: 'sc4', topic: 'English: Reading Comprehension & Cloze Test', done: false },
+          { id: 'sc5', topic: 'English: Para-Jumbles (PQRS) Drills', done: false },
+          { id: 'sc6', topic: 'Quantitative Abilities & Reasoning', done: false }
+        ],
         'AHC RO': [
           { id: 's1', topic: 'UP GK & History', done: false },
-          { id: 's2', topic: 'Hindi-English Translation', done: false },
-          { id: 's3', topic: 'Computer & 50M Typing', done: false },
-        ],
-        'SSC CGL Mains': [
-          { id: 's4', topic: 'Quantitative Aptitude', done: false },
-          { id: 's5', topic: 'Reasoning & GA', done: false },
+          { id: 's2', topic: 'Translation & Essay', done: false },
+          { id: 's3', topic: '50M Computer Typing', done: false }
         ],
         'UPSI': [{ id: 's6', topic: 'Mool Vidhi & Constitution', done: false }],
-        'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }],
+        'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }]
       },
       timetable: [
-        { id: 't1', slot: '06:30 - 09:00', task: 'Core Notes & Revision', done: false },
-        { id: 't2', slot: '10:00 - 12:00', task: 'PYQ / Mock Practice', done: false },
+        { id: 't1', slot: '06:30 – 08:30', task: 'Grammar Rules & Vocab Revision', done: false },
+        { id: 't2', slot: '09:30 – 11:30', task: 'SSC CGL Mains English PYQ Mock (+3 / -1)', done: false }
       ],
       mainsDraft: '',
       typingText: '',
-      vaultDocs: [], // { id, name, exam, category, note, addedAt }
+      vaultDocs: []
     };
 
-    const PYQ_SAMPLE = [
-      { id: 'q1', exam: 'SSC CGL Mains', q: 'Mode = 3(Median) - 2(Mean) is valid for:', opts: ['Empirical skew', 'Only normal dist.', 'Zero variance', 'None'], ans: 0 },
-      { id: 'q2', exam: 'AHC RO', q: 'Best practice before submitting translation:', opts: ['Skip tense check', 'Verify legal terms & tense', 'Ignore punctuation', 'None'], ans: 1 },
-    ];
+    let profileId = 'student_1';
+    let isAdmin = false;
+    let activeTab = 'pyq';
+    let yearFilter = 'ALL';
+    let answers = {};
+    let submitted = false;
+    let pendingDoc = null;
 
-    const isSafeHttps = (u) => {
-      try { return new URL(u).protocol === 'https:'; } catch { return false; }
-    };
+    const uKey = () => 'prepnova_plain_' + profileId;
+    function loadUser() {
+      try {
+        const raw = localStorage.getItem(uKey());
+        return raw ? Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_USER)), JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_USER));
+      } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_USER)); }
+    }
+    let user = loadUser();
+    function saveUser() { try { localStorage.setItem(uKey(), JSON.stringify(user)); } catch (e) {} }
 
-    const scanSensitiveText = (text) => {
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function switchProfile() {
+      const val = (document.getElementById('profileInput').value || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      profileId = val || 'student_1';
+      user = loadUser();
+      answers = {}; submitted = false;
+      document.getElementById('activeProfile').textContent = profileId;
+      document.getElementById('examSelect').value = user.exam;
+      toast('Profile: ' + profileId);
+      render();
+    }
+
+    function toggleLang() { user.lang = user.lang === 'EN' ? 'HI' : 'EN'; saveUser(); render(); }
+    function toggleAdmin() {
+      isAdmin = !isAdmin;
+      document.getElementById('adminBtn').textContent = isAdmin ? 'Admin ON' : 'Admin OFF';
+      render();
+    }
+
+    document.getElementById('examSelect').addEventListener('change', (e) => {
+      user.exam = e.target.value;
+      yearFilter = 'ALL'; answers = {}; submitted = false;
+      saveUser(); render();
+    });
+
+    function renderNav() {
+      document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) =>
+        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}</button>`
+      ).join('');
+    }
+
+    function scanSensitive(text) {
       const flags = [];
       if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email address');
       if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Phone/numeric ID');
-      if (/\b(bank|ifsc|account|card|cvv|password|passcode|otp|address|flat|street|house)\b/i.test(text)) {
-        flags.push('Account/credential/address keyword');
-      }
+      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Sensitive keyword');
       return flags;
-    };
-
-    function App() {
-      const [profileId, setProfileId] = useState('student_1');
-      const [profileInput, setProfileInput] = useState('student_1');
-      const [isAdmin, setIsAdmin] = useState(false);
-      const [tab, setTab] = useState('alerts');
-      const [filter, setFilter] = useState('ALL');
-      const [toast, setToast] = useState('');
-      const [syncing, setSyncing] = useState(false);
-
-      // Shared feed state
-      const [shared, setShared] = useState(() => {
-        try {
-          const raw = localStorage.getItem('prepnova_shared_v1');
-          return raw ? { ...INITIAL_SHARED, ...JSON.parse(raw) } : INITIAL_SHARED;
-        } catch { return INITIAL_SHARED; }
-      });
-
-      // Strictly per-user isolated state
-      const userStorageKey = `prepnova_user_${profileId}_v1`;
-      const [userState, setUserState] = useState(() => {
-        try {
-          const raw = localStorage.getItem(userStorageKey);
-          return raw ? { ...INITIAL_USER_STATE, ...JSON.parse(raw) } : INITIAL_USER_STATE;
-        } catch { return INITIAL_USER_STATE; }
-      });
-
-      useEffect(() => {
-        try {
-          const raw = localStorage.getItem(userStorageKey);
-          setUserState(raw ? { ...INITIAL_USER_STATE, ...JSON.parse(raw) } : INITIAL_USER_STATE);
-        } catch { setUserState(INITIAL_USER_STATE); }
-      }, [userStorageKey]);
-
-      useEffect(() => {
-        try { localStorage.setItem('prepnova_shared_v1', JSON.stringify(shared)); } catch {}
-      }, [shared]);
-
-      useEffect(() => {
-        try { localStorage.setItem(userStorageKey, JSON.stringify(userState)); } catch {}
-      }, [userStorageKey, userState]);
-
-      // Pre-upload privacy modal
-      const [pendingDoc, setPendingDoc] = useState(null);
-      const [docName, setDocName] = useState('');
-      const [docNote, setDocNote] = useState('');
-
-      // PYQ test
-      const [answers, setAnswers] = useState({});
-      const [submitted, setSubmitted] = useState(false);
-
-      // Backup text
-      const [backupJson, setBackupJson] = useState('');
-
-      const notify = (msg) => {
-        setToast(msg);
-        setTimeout(() => setToast(''), 3000);
-      };
-
-      const syncFeed = async () => {
-        const url = (shared.feedUrl || '').trim();
-        if (!isSafeHttps(url)) return notify('Use a valid https:// feed URL.');
-        setSyncing(true);
-        try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error('bad status');
-          const json = await res.json();
-          setShared((prev) => ({
-            ...prev,
-            updatedAt: json.updatedAt || new Date().toISOString(),
-            notifications: Array.isArray(json.notifications) ? json.notifications : prev.notifications,
-            books: Array.isArray(json.books) ? json.books : prev.books,
-          }));
-          notify('Synced updates.json');
-        } catch {
-          notify('Sync failed. Check updates.json URL.');
-        } finally { setSyncing(false); }
-      };
-
-      const examMeta = EXAMS[userState.exam] || EXAMS['AHC RO'];
-
-      const alerts = useMemo(() => (shared.notifications || []).filter((n) => {
-        const okExam = isAdmin || n.exam === userState.exam;
-        const okType = filter === 'ALL' || n.type === filter;
-        return okExam && okType;
-      }), [shared.notifications, userState.exam, filter, isAdmin]);
-
-      const autoPlan = useMemo(() => {
-        const pending = (userState.syllabus[userState.exam] || []).filter((s) => !s.done);
-        return pending.length
-          ? pending.map((p, i) => `${i + 1}. Focus on "${p.topic}" + 20 PYQs`)
-          : ['All listed topics done — run full mock & error review.'];
-      }, [userState.syllabus, userState.exam]);
-
-      const requestDocUpload = (e) => {
-        e.preventDefault();
-        if (!docName.trim()) return;
-        const flags = scanSensitiveText(`${docName} ${docNote}`);
-        const payload = {
-          id: 'doc_' + Date.now(),
-          name: docName.trim(),
-          exam: userState.exam,
-          category: 'Uploaded Doc',
-          note: docNote.trim(),
-          addedAt: new Date().toLocaleString(),
-        };
-        if (flags.length > 0) {
-          setPendingDoc({ payload, flags });
-        } else {
-          commitDoc(payload);
-        }
-      };
-
-      const commitDoc = (payload) => {
-        setUserState((prev) => ({ ...prev, vaultDocs: [payload, ...(prev.vaultDocs || [])] }));
-        setDocName('');
-        setDocNote('');
-        setPendingDoc(null);
-        notify('Document registered in your private vault.');
-      };
-
-      const exportBackup = () => {
-        setBackupJson(JSON.stringify({ profileId, exportedAt: new Date().toISOString(), data: userState }, null, 2));
-        notify('Exported your isolated JSON backup.');
-      };
-
-      const restoreBackup = () => {
-        try {
-          const parsed = JSON.parse(backupJson);
-          if (!parsed || typeof parsed.data !== 'object') return notify('Invalid backup JSON.');
-          setUserState({ ...INITIAL_USER_STATE, ...parsed.data });
-          notify('Restored your backup.');
-        } catch {
-          notify('Could not parse JSON.');
-        }
-      };
-
-      const typingWords = userState.typingText.trim() ? userState.typingText.trim().split(/\s+/).length : 0;
-
-      return (
-        <div className="min-h-screen flex flex-col">
-          {/* Black & Red Command Center Header */}
-          <header className="bg-zinc-950 text-white border-b-2 border-red-600">
-            <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center font-black">P</div>
-                <div>
-                  <div className="font-black tracking-wide text-lg">PREP<span className="text-red-500">NOVA</span></div>
-                  <div className="text-[11px] text-zinc-400">Alpha • Isolated Profile: <span className="mono text-zinc-200">{profileId}</span></div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  value={userState.exam}
-                  onChange={(e) => setUserState((p) => ({ ...p, exam: e.target.value }))}
-                  className="bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-sm"
-                >
-                  {Object.keys(EXAMS).map((k) => <option key={k} value={k}>{EXAMS[k].label}</option>)}
-                </select>
-
-                <input
-                  value={profileInput}
-                  onChange={(e) => setProfileInput(e.target.value)}
-                  placeholder="user id"
-                  className="w-28 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-xs mono"
-                />
-                <button
-                  onClick={() => {
-                    const clean = (profileInput || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-                    setProfileId(clean || 'student_1');
-                    setAnswers({});
-                    setSubmitted(false);
-                    notify(`Switched to isolated profile ${clean}`);
-                  }}
-                  className="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs"
-                >
-                  Switch User
-                </button>
-
-                <button
-                  onClick={() => setIsAdmin((v) => !v)}
-                  className={`px-3 py-1.5 rounded text-xs font-semibold border ${isAdmin ? 'bg-red-950 border-red-500 text-red-200' : 'bg-zinc-900 border-zinc-700'}`}
-                >
-                  {isAdmin ? 'Admin ON' : 'Admin OFF'}
-                </button>
-              </div>
-            </div>
-
-            <div className="max-w-6xl mx-auto px-4 pb-4 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">Active Target</span>
-                <h1 className="text-2xl font-black mt-1">{examMeta.label} <span className="text-red-500">Command Center</span></h1>
-                <p className="text-xs text-zinc-400">Marking: {examMeta.marking} • Private data isolated per profile</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2">
-                  <div className="text-[10px] text-zinc-400 uppercase">Alerts</div>
-                  <div className="text-xl font-black text-red-500">{alerts.length}</div>
-                </div>
-                <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2">
-                  <div className="text-[10px] text-zinc-400 uppercase">My Docs</div>
-                  <div className="text-xl font-black">{(userState.vaultDocs || []).length}</div>
-                </div>
-              </div>
-            </div>
-
-            <nav className="bg-zinc-900/90 border-t border-zinc-800">
-              <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap gap-1.5">
-                {[
-                  ['alerts', 'Notifications'],
-                  ['books', 'Books'],
-                  ['syllabus', 'Syllabus'],
-                  ['plan', 'Timetable & Auto Plan'],
-                  ['mains', 'Mains Lab'],
-                  ['pyq', 'PYQ Arena'],
-                  ['vault', 'Docs & Privacy'],
-                  ['backup', 'JSON Backup'],
-                ].map(([id, label]) => (
-                  <button
-                    key={id}
-                    onClick={() => setTab(id)}
-                    className={`px-3 py-1.5 rounded text-xs font-semibold ${tab === id ? 'bg-red-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </nav>
-          </header>
-
-          {/* Calm Study Area */}
-          <main className="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
-            {toast && <div className="bg-zinc-900 text-white px-4 py-2.5 rounded-lg text-sm">{toast}</div>}
-
-            {tab === 'alerts' && (
-              <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex gap-1.5">
-                    {['ALL', 'New Vacancy', 'Exam Alert'].map((f) => (
-                      <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1 rounded text-xs border ${filter === f ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white border-zinc-300'}`}>{f}</button>
-                    ))}
-                  </div>
-                  <button onClick={syncFeed} disabled={syncing} className="px-3 py-1.5 rounded text-xs font-semibold bg-red-600 text-white">
-                    {syncing ? 'Syncing...' : 'Sync updates.json'}
-                  </button>
-                </div>
-                <div className="grid md:grid-cols-2 gap-3">
-                  {alerts.map((n) => (
-                    <div key={n.id} className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
-                      <div className="text-[11px] text-stone-500">{n.exam} • {n.type}</div>
-                      <h3 className="font-bold text-zinc-900">{n.title}</h3>
-                      <p className="text-sm text-stone-600">{n.summary}</p>
-                      {isSafeHttps(n.link) && <a href={n.link} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-semibold text-red-600">Official Link ↗</a>}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {tab === 'books' && (
-              <section className="grid md:grid-cols-2 gap-3">
-                {(shared.books || []).map((b) => (
-                  <div key={b.id} className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                    <div className="text-[11px] text-red-600 font-semibold">{b.exam}</div>
-                    <h3 className="font-bold">{b.title}</h3>
-                    <pre className="whitespace-pre-wrap text-xs bg-stone-50 p-3 rounded border border-stone-200">{b.content}</pre>
-                  </div>
-                ))}
-              </section>
-            )}
-
-            {tab === 'syllabus' && (
-              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                <h2 className="font-bold">{userState.exam} Syllabus Tracker</h2>
-                {(userState.syllabus[userState.exam] || []).map((item) => (
-                  <label key={item.id} className="flex items-center gap-2.5 text-sm py-1">
-                    <input
-                      type="checkbox"
-                      checked={item.done}
-                      onChange={() => setUserState((prev) => ({
-                        ...prev,
-                        syllabus: {
-                          ...prev.syllabus,
-                          [prev.exam]: prev.syllabus[prev.exam].map((s) => s.id === item.id ? { ...s, done: !s.done } : s),
-                        },
-                      }))}
-                    />
-                    <span className={item.done ? 'line-through text-stone-400' : ''}>{item.topic}</span>
-                  </label>
-                ))}
-              </section>
-            )}
-
-            {tab === 'plan' && (
-              <section className="grid md:grid-cols-2 gap-4">
-                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                  <h2 className="font-bold">Daily Timetable</h2>
-                  {userState.timetable.map((t) => (
-                    <label key={t.id} className="flex items-center justify-between text-sm py-1">
-                      <span className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={t.done}
-                          onChange={() => setUserState((prev) => ({
-                            ...prev,
-                            timetable: prev.timetable.map((x) => x.id === t.id ? { ...x, done: !x.done } : x),
-                          }))}
-                        />
-                        <span className={t.done ? 'line-through text-stone-400' : ''}>{t.task}</span>
-                      </span>
-                      <span className="text-xs mono text-stone-500">{t.slot}</span>
-                    </label>
-                  ))}
-                </div>
-                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                  <h2 className="font-bold">Auto Daily Plan</h2>
-                  <ul className="list-disc pl-5 text-sm space-y-1 text-stone-700">
-                    {autoPlan.map((line) => <li key={line}>{line}</li>)}
-                  </ul>
-                </div>
-              </section>
-            )}
-
-            {tab === 'mains' && (
-              <section className="grid md:grid-cols-2 gap-4">
-                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                  <h2 className="font-bold">Mains Answer Writing Lab</h2>
-                  <textarea
-                    rows="7"
-                    value={userState.mainsDraft}
-                    onChange={(e) => setUserState((p) => ({ ...p, mainsDraft: e.target.value }))}
-                    placeholder="Write translation, precis, or essay draft..."
-                    className="w-full border border-stone-300 rounded p-3 text-sm"
-                  />
-                </div>
-                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
-                  <div className="flex justify-between">
-                    <h2 className="font-bold">Typing Practice</h2>
-                    <span className="text-xs mono">Words: {typingWords}</span>
-                  </div>
-                  <textarea
-                    rows="7"
-                    value={userState.typingText}
-                    onChange={(e) => setUserState((p) => ({ ...p, typingText: e.target.value }))}
-                    placeholder="Practice typing passage..."
-                    className="w-full border border-stone-300 rounded p-3 text-sm mono"
-                  />
-                </div>
-              </section>
-            )}
-
-            {tab === 'pyq' && (
-              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-4">
-                <h2 className="font-bold">PYQ Bank &amp; Test Arena</h2>
-                {PYQ_SAMPLE.map((q) => (
-                  <div key={q.id} className="border border-stone-200 rounded-lg p-3 space-y-2">
-                    <div className="text-sm font-semibold">{q.q}</div>
-                    <div className="flex flex-wrap gap-2">
-                      {q.opts.map((o, i) => (
-                        <button
-                          key={o}
-                          onClick={() => !submitted && setAnswers((a) => ({ ...a, [q.id]: i }))}
-                          className={`px-3 py-1 rounded text-xs border ${answers[q.id] === i ? 'bg-zinc-900 text-white' : 'bg-stone-50'}`}
-                        >
-                          {o}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <button onClick={() => setSubmitted(true)} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-semibold">
-                  Submit Attempt
-                </button>
-                {submitted && (
-                  <div className="text-sm font-semibold">
-                    Score: {PYQ_SAMPLE.filter((q) => answers[q.id] === q.ans).length} / {PYQ_SAMPLE.length}
-                  </div>
-                )}
-              </section>
-            )}
-
-            {tab === 'vault' && (
-              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-4">
-                <h2 className="font-bold">Document Registry &amp; Privacy Scanner</h2>
-                <form onSubmit={requestDocUpload} className="grid md:grid-cols-3 gap-2">
-                  <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="Document title / filename" className="border border-stone-300 rounded px-3 py-2 text-sm" />
-                  <input value={docNote} onChange={(e) => setDocNote(e.target.value)} placeholder="Short topic note (avoid personal IDs)" className="border border-stone-300 rounded px-3 py-2 text-sm" />
-                  <button className="bg-zinc-900 text-white rounded px-3 py-2 text-sm font-semibold">Register Doc</button>
-                </form>
-
-                {pendingDoc && (
-                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 space-y-2 text-sm">
-                    <div className="font-bold text-amber-900">Privacy Warning: possible sensitive info detected ({pendingDoc.flags.join(', ')}).</div>
-                    <div className="flex gap-2">
-                      <button onClick={() => commitDoc(pendingDoc.payload)} className="px-3 py-1 rounded bg-amber-900 text-white text-xs">Confirm Upload</button>
-                      <button onClick={() => setPendingDoc(null)} className="px-3 py-1 rounded border text-xs">Cancel</button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  {(userState.vaultDocs || []).map((d) => (
-                    <div key={d.id} className="border border-stone-200 rounded-lg p-3 text-sm flex justify-between">
-                      <div><span className="font-semibold">{d.name}</span> <span className="text-xs text-stone-500">({d.exam})</span></div>
-                      <span className="text-xs mono text-stone-400">{d.id}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {tab === 'backup' && (
-              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-3">
-                <h2 className="font-bold">JSON Backup &amp; Restore ({profileId})</h2>
-                <div className="flex gap-2">
-                  <button onClick={exportBackup} className="px-3 py-1.5 rounded bg-zinc-900 text-white text-xs font-semibold">Export JSON</button>
-                  <button onClick={restoreBackup} className="px-3 py-1.5 rounded bg-red-600 text-white text-xs font-semibold">Restore JSON</button>
-                </div>
-                <textarea rows="8" value={backupJson} onChange={(e) => setBackupJson(e.target.value)} className="w-full border border-stone-300 rounded p-3 text-xs mono" placeholder="Backup JSON appears here..." />
-              </section>
-            )}
-          </main>
-        </div>
-      );
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    function render() {
+      renderNav();
+      const hi = user.lang === 'HI';
+      const meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
+      document.getElementById('lblProfile').textContent = hi ? 'प्रोफ़ाइल' : 'Profile';
+      document.getElementById('lblTarget').textContent = hi ? 'सक्रिय लक्ष्य' : 'Active Target';
+      document.getElementById('lblMarking').textContent = hi ? 'मार्किंग स्कीम' : 'Marking Scheme';
+      document.getElementById('lblAlerts').textContent = hi ? 'लाइव अलर्ट' : 'Live Alerts';
+      document.getElementById('lblBooks').textContent = hi ? 'किताबें' : 'Books Ready';
+      document.getElementById('langBtn').textContent = hi ? 'HI (EN)' : 'EN (HI)';
+      document.getElementById('heroExam').textContent = meta.label;
+      document.getElementById('heroMarking').textContent = meta.marking;
+      const alerts = NOTIFS.filter(n => isAdmin || n.exam === user.exam);
+      const books = BOOKS.filter(b => isAdmin || b.exam === user.exam);
+      document.getElementById('kpiAlerts').textContent = alerts.length;
+      document.getElementById('kpiBooks').textContent = books.length;
+
+      const v = document.getElementById('view');
+
+      if (activeTab === 'pyq') {
+        const examPool = PYQS.filter(q => isAdmin || q.exam === user.exam);
+        const pool = examPool.filter(q => yearFilter === 'ALL' || q.year === yearFilter);
+        let correct = 0, wrong = 0;
+        pool.forEach(q => {
+          if (answers[q.id] === undefined) return;
+          if (answers[q.id] === q.ans) correct++; else wrong++;
+        });
+        const marks = (correct * meta.pos - wrong * meta.neg).toFixed(1);
+        const years = ['ALL', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017'];
+
+        v.innerHTML = `<div class="card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <strong>${meta.label} PYQ Bank &amp; Test Arena (${pool.length} Qs)</strong>
+            <span class="pill">Marking: ${meta.marking}</span>
+          </div>
+          <div class="toolbar">
+            ${years.map(yr => `<button class="btn ${yearFilter === yr ? 'btn-red' : 'btn-light'}" onclick="yearFilter='${yr}';render();">${yr}</button>`).join('')}
+          </div>
+          ${pool.map((q, i) => `<div style="border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:10px">
+            <span class="pill">${q.exam} • ${q.year} • ${q.tag}</span>
+            <p style="font-weight:700;margin:8px 0">${i+1}. ${q.q}</p>
+            ${q.opts.map((o, oi) => {
+              let cls = 'opt';
+              if (submitted) {
+                if (oi === q.ans) cls += ' right';
+                else if (answers[q.id] === oi) cls += ' wrong';
+              } else if (answers[q.id] === oi) cls += ' sel';
+              return `<button class="${cls}" onclick="pick('${q.id}',${oi})">${o}</button>`;
+            }).join('')}
+            ${submitted ? `<div class="exp"><strong>Explanation:</strong> ${q.exp}</div>` : ''}
+          </div>`).join('') || '<p>No questions for this filter yet. Switch year to ALL.</p>'}
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-red" onclick="submitted=true;render()">Submit Attempt</button>
+            <button class="btn btn-light" onclick="answers={};submitted=false;render()">Reset</button>
+            ${submitted ? `<strong>Score: ${marks} (${correct} right, ${wrong} wrong)</strong>` : ''}
+          </div>
+        </div>`;
+      } else if (activeTab === 'books') {
+        v.innerHTML = `<div class="grid">${books.map(b => `
+          <div class="card">
+            <span class="pill">${b.exam}</span>
+            <h3 style="margin:8px 0 6px">${b.title}</h3>
+            <pre>${b.content}</pre>
+          </div>`).join('')}</div>`;
+      } else if (activeTab === 'alerts') {
+        v.innerHTML = `<div class="grid">${alerts.map(n => `
+          <div class="card">
+            <span class="pill">${n.exam} • ${n.type}</span>
+            <h3 style="margin:8px 0 6px">${n.title}</h3>
+            <p style="font-size:13px;color:#52525b;margin:0 0 10px">${n.summary}</p>
+            <div style="font-size:12px;display:flex;justify-content:space-between">
+              <span>Last Date: <strong>${n.lastDate}</strong></span>
+              <a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a>
+            </div>
+          </div>`).join('')}</div>`;
+      } else if (activeTab === 'syllabus') {
+        const list = user.syllabus[user.exam] || [];
+        const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
+        v.innerHTML = `<div class="card">
+          <div style="display:flex;justify-content:space-between"><strong>${meta.label} Syllabus</strong><strong style="color:#e11d2e">${pct}%</strong></div>
+          <div class="bar"><div style="width:${pct}%"></div></div>
+          <div class="toolbar">
+            <input type="text" id="newTopic" placeholder="Add new topic..." style="flex:1;min-width:200px" />
+            <button class="btn btn-red" onclick="addTopic()">+ Add</button>
+          </div>
+          ${list.map(s => `<label class="row" style="cursor:pointer">
+            <span class="${s.done ? 'done' : ''}">${s.topic}</span>
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${s.id}')" />
+          </label>`).join('')}
+        </div>`;
+      } else if (activeTab === 'plan') {
+        const pending = (user.syllabus[user.exam] || []).filter(s => !s.done);
+        v.innerHTML = `<div class="grid">
+          <div class="card"><h3>Daily Timetable</h3>
+            <div class="toolbar">
+              <input type="text" id="newSlot" placeholder="18:00 – 19:30" style="width:125px" />
+              <input type="text" id="newTask" placeholder="Task..." style="flex:1" />
+              <button class="btn btn-red" onclick="addSlot()">+ Add</button>
+            </div>
+            ${user.timetable.map(t => `<label class="row" style="cursor:pointer">
+              <span class="${t.done ? 'done' : ''}">${t.task}</span>
+              <span class="mono" style="font-size:12px">${t.slot} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${t.id}')" /></span>
+            </label>`).join('')}
+          </div>
+          <div class="card"><h3>Auto Daily Plan</h3>
+            ${pending.length ? pending.map((p, i) => `<div class="row">${i+1}. Focus on "${p.topic}" + 20 PYQs</div>`).join('') : '<p>All topics done — run a full mock!</p>'}
+          </div>
+        </div>`;
+      } else if (activeTab === 'mains') {
+        const mw = user.mainsDraft.trim() ? user.mainsDraft.trim().split(/\s+/).length : 0;
+        const tw = user.typingText.trim() ? user.typingText.trim().split(/\s+/).length : 0;
+        v.innerHTML = `<div class="grid">
+          <div class="card"><h3>Mains Answer Writing (Words: ${mw})</h3>
+            <textarea rows="6" placeholder="Translation / Precis / Essay..." oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea>
+          </div>
+          <div class="card"><h3>Typing Practice (Words: ${tw})</h3>
+            <textarea rows="6" class="mono" placeholder="Type practice passage..." oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea>
+          </div>
+        </div>`;
+      } else if (activeTab === 'vault') {
+        v.innerHTML = `<div class="card">
+          <h3>Docs Registry &amp; Privacy Scanner</h3>
+          <div class="grid" style="margin-bottom:10px">
+            <input type="text" id="dName" placeholder="Document title" />
+            <input type="text" id="dNote" placeholder="Short note (avoid personal IDs)" />
+          </div>
+          <button class="btn btn-red" onclick="tryAddDoc()">Register Doc</button>
+          ${pendingDoc ? `<div class="warn"><strong>Privacy Warning:</strong> possible sensitive info (${pendingDoc.flags.join(', ')}).<br/><br/>
+            <button class="btn btn-red" onclick="confirmDoc()">Confirm Save</button>
+            <button class="btn btn-light" onclick="pendingDoc=null;render()">Cancel</button>
+          </div>` : ''}
+          <div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono" style="font-size:11px">${d.id}</span></div>`).join('')}</div>
+        </div>`;
+      } else if (activeTab === 'backup') {
+        v.innerHTML = `<div class="card">
+          <h3>JSON Backup &amp; Restore (${profileId})</h3>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="btn btn-dark" onclick="exportJson()">Export JSON</button>
+            <button class="btn btn-red" onclick="restoreJson()">Restore JSON</button>
+          </div>
+          <textarea id="bJson" rows="8" class="mono" placeholder="Backup JSON appears here..."></textarea>
+        </div>`;
+      }
+    }
+
+    function addTopic() {
+      const inp = document.getElementById('newTopic');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      user.syllabus[user.exam].push({ id: 's_' + Date.now(), topic: val, done: false });
+      saveUser(); render();
+    }
+    function addSlot() {
+      const slot = (document.getElementById('newSlot').value || '18:00 – 19:30').trim();
+      const task = (document.getElementById('newTask').value || '').trim();
+      if (!task) return;
+      user.timetable.push({ id: 't_' + Date.now(), slot, task, done: false });
+      saveUser(); render();
+    }
+    function toggleSyl(id) {
+      user.syllabus[user.exam] = user.syllabus[user.exam].map(s => s.id === id ? { ...s, done: !s.done } : s);
+      saveUser(); render();
+    }
+    function toggleTime(id) {
+      user.timetable = user.timetable.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveUser(); render();
+    }
+    function pick(qid, oi) { if (!submitted) { answers[qid] = oi; render(); } }
+    function tryAddDoc() {
+      const name = document.getElementById('dName').value.trim();
+      const note = document.getElementById('dNote').value.trim();
+      if (!name) return;
+      const flags = scanSensitive(name + ' ' + note);
+      const doc = { id: 'doc_' + Date.now(), name, note, exam: user.exam };
+      if (flags.length) { pendingDoc = { doc, flags }; render(); }
+      else { user.vaultDocs.unshift(doc); saveUser(); toast('Doc saved.'); render(); }
+    }
+    function confirmDoc() {
+      if (pendingDoc) { user.vaultDocs.unshift(pendingDoc.doc); pendingDoc = null; saveUser(); toast('Doc saved.'); render(); }
+    }
+    function exportJson() {
+      document.getElementById('bJson').value = JSON.stringify({ profileId, data: user }, null, 2);
+      toast('Exported JSON.');
+    }
+    function restoreJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('bJson').value);
+        if (parsed && parsed.data) { user = Object.assign({}, DEFAULT_USER, parsed.data); saveUser(); toast('Restored!'); render(); }
+      } catch (e) { toast('Invalid JSON.'); }
+    }
+
+    render();
   </script>
 </body>
 </html>
