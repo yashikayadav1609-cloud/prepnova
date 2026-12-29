@@ -3,516 +3,517 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PREPNOVA — Study & Exam Hub</title>
+  <title>PREPNOVA — Command Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: #faf8f5; color: #18181b; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body>
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    const STORAGE_KEY = 'prepnova_core_v1';
-    const DEFAULT_FEED_URL =
-      'https://raw.githubusercontent.com/yashikayadav1609-cloud/prepnova/main/updates.json';
+    const FEED_URL_DEFAULT = 'https://raw.githubusercontent.com/yashikayadav1609-cloud/prepnova/main/updates.json';
 
     const EXAMS = {
-      'AHC RO': { label: 'AHC RO / ARO', marking: 'Stage-III Typing + Mains', hasMains: true, hasTyping: true },
-      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', hasMains: false, hasTyping: false },
-      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', hasMains: false, hasTyping: false },
-      'JEE': { label: 'JEE', marking: '+4 / -1', hasMains: false, hasTyping: false },
+      'AHC RO': { label: 'AHC RO/ARO', marking: 'Stage-III + Mains', hasTyping: true, hasMains: true },
+      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', hasTyping: false, hasMains: false },
+      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', hasTyping: false, hasMains: false },
+      'JEE': { label: 'JEE', marking: '+4 / -1', hasTyping: false, hasMains: false },
     };
 
-    const INITIAL_DATA = {
-      autoFeedUrl: DEFAULT_FEED_URL,
+    const INITIAL_SHARED = {
+      feedUrl: FEED_URL_DEFAULT,
+      updatedAt: null,
       notifications: [
-        {
-          id: 'n1',
-          exam: 'AHC RO',
-          type: 'Exam Alert',
-          title: 'AHC RO/ARO Exam Pattern & Typing Notice',
-          lastDate: 'Upcoming',
-          link: 'https://www.allahabadhighcourt.in/',
-          summary: 'Verify official syllabus, translation/precis format, and 50M typing rules.',
-        },
-        {
-          id: 'n2',
-          exam: 'SSC CGL Mains',
-          type: 'New Vacancy',
-          title: 'SSC CGL Tier-II Schedule & Admit Card Check',
-          lastDate: 'Check Official',
-          link: 'https://ssc.gov.in/',
-          summary: 'Section-wise mock analysis and computer qualifying practice.',
-        },
-        {
-          id: 'n3',
-          exam: 'UPSI',
-          type: 'New Vacancy',
-          title: 'UP Police SI Recruitment & Mool Vidhi Update',
-          lastDate: 'Check Official',
-          link: 'https://uppbpb.gov.in/',
-          summary: 'No negative marking (+2.5 / 0); focus on Constitution & Hindi.',
-        },
-        {
-          id: 'n4',
-          exam: 'JEE',
-          type: 'Exam Alert',
-          title: 'JEE Main Session Notice & Syllabus Check',
-          lastDate: 'Check Official',
-          link: 'https://jeemain.nta.nic.in/',
-          summary: '+4 / -1 marking scheme; revise NCERT & high-yield PYQs.',
-        },
+        { id: 'n1', exam: 'AHC RO', type: 'Exam Alert', title: 'AHC RO/ARO Pattern & Typing Check', lastDate: 'Upcoming', link: 'https://www.allahabadhighcourt.in/', summary: 'Verify typing rules, translation, precis, and essay guidelines.' },
+        { id: 'n2', exam: 'SSC CGL Mains', type: 'New Vacancy', title: 'SSC CGL Tier-II Schedule & Notice', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: 'Track Section-I/II mocks and computer qualifying prep.' },
+        { id: 'n3', exam: 'UPSI', type: 'New Vacancy', title: 'UP Police SI Recruitment Update', lastDate: 'Check Official', link: 'https://uppbpb.gov.in/', summary: 'No negative marking (+2.5 / 0); revise Constitution & Hindi.' },
+        { id: 'n4', exam: 'JEE', type: 'Exam Alert', title: 'JEE Main Session Notice', lastDate: 'Upcoming', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking; revise NCERT & PYQs.' },
       ],
       books: [
-        {
-          id: 'b1',
-          exam: 'AHC RO',
-          title: 'Legal & Administrative Terms (Hindi - English)',
-          content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification\nन्यायपालिका — Judiciary',
-        },
-        {
-          id: 'b2',
-          exam: 'UPSI',
-          title: 'Constitution Quick Notes',
-          content: 'Article 14: Equality before law\nArticle 21: Protection of life and personal liberty\nArticle 32: Constitutional remedies',
-        },
-        {
-          id: 'b3',
-          exam: 'SSC CGL Mains',
-          title: 'Quant & Reasoning Revision Sheet',
-          content: 'Mode = 3(Median) - 2(Mean)\nTrack accuracy before speed in Tier-II.',
-        },
-        {
-          id: 'b4',
-          exam: 'JEE',
-          title: 'Physics & Math Formula Digest',
-          content: 'Check units, boundary conditions, and sign conventions in every mock.',
-        },
-      ],
-      syllabus: {
-        'AHC RO': ['UP GK & History', 'English & Hindi Translation', 'Computer & Typing'],
-        'SSC CGL Mains': ['Quantitative Aptitude', 'Reasoning & General Awareness', 'English & Computer'],
-        'UPSI': ['Mool Vidhi & Constitution', 'Hindi & GK', 'Numerical & Mental Ability'],
-        'JEE': ['Physics Mechanics & Electrodynamics', 'Calculus & Algebra', 'Physical & Organic Chemistry'],
-      },
-      timetable: [
-        { id: 't1', slot: '06:30 - 09:00', task: 'Core Concept & Notes', done: false },
-        { id: 't2', slot: '10:00 - 12:00', task: 'PYQ / Mock Practice', done: false },
-        { id: 't3', slot: '16:00 - 17:30', task: 'Error Log & Revision', done: false },
+        { id: 'b1', exam: 'AHC RO', title: 'Legal Terminology (HI/EN)', content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification' },
+        { id: 'b2', exam: 'SSC CGL Mains', title: 'Quant & Reasoning Sheet', content: 'Mode = 3(Median) - 2(Mean)\nAccuracy before speed.' },
       ],
     };
 
-    const isSafeHttpsUrl = (url) => {
-      try {
-        const parsed = new URL(url);
-        return parsed.protocol === 'https:';
-      } catch {
-        return false;
+    const INITIAL_USER_STATE = {
+      exam: 'AHC RO',
+      lang: 'HI+EN',
+      syllabus: {
+        'AHC RO': [
+          { id: 's1', topic: 'UP GK & History', done: false },
+          { id: 's2', topic: 'Hindi-English Translation', done: false },
+          { id: 's3', topic: 'Computer & 50M Typing', done: false },
+        ],
+        'SSC CGL Mains': [
+          { id: 's4', topic: 'Quantitative Aptitude', done: false },
+          { id: 's5', topic: 'Reasoning & GA', done: false },
+        ],
+        'UPSI': [{ id: 's6', topic: 'Mool Vidhi & Constitution', done: false }],
+        'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }],
+      },
+      timetable: [
+        { id: 't1', slot: '06:30 - 09:00', task: 'Core Notes & Revision', done: false },
+        { id: 't2', slot: '10:00 - 12:00', task: 'PYQ / Mock Practice', done: false },
+      ],
+      mainsDraft: '',
+      typingText: '',
+      vaultDocs: [], // { id, name, exam, category, note, addedAt }
+    };
+
+    const PYQ_SAMPLE = [
+      { id: 'q1', exam: 'SSC CGL Mains', q: 'Mode = 3(Median) - 2(Mean) is valid for:', opts: ['Empirical skew', 'Only normal dist.', 'Zero variance', 'None'], ans: 0 },
+      { id: 'q2', exam: 'AHC RO', q: 'Best practice before submitting translation:', opts: ['Skip tense check', 'Verify legal terms & tense', 'Ignore punctuation', 'None'], ans: 1 },
+    ];
+
+    const isSafeHttps = (u) => {
+      try { return new URL(u).protocol === 'https:'; } catch { return false; }
+    };
+
+    const scanSensitiveText = (text) => {
+      const flags = [];
+      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email address');
+      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Phone/numeric ID');
+      if (/\b(bank|ifsc|account|card|cvv|password|passcode|otp|address|flat|street|house)\b/i.test(text)) {
+        flags.push('Account/credential/address keyword');
       }
+      return flags;
     };
 
     function App() {
-      const [exam, setExam] = useState('AHC RO');
+      const [profileId, setProfileId] = useState('student_1');
+      const [profileInput, setProfileInput] = useState('student_1');
+      const [isAdmin, setIsAdmin] = useState(false);
       const [tab, setTab] = useState('alerts');
-      const [lang, setLang] = useState('HI+EN');
-      const [filterType, setFilterType] = useState('ALL');
-      const [searchBook, setSearchBook] = useState('');
-      const [activeBook, setActiveBook] = useState(null);
-      const [statusMsg, setStatusMsg] = useState('');
+      const [filter, setFilter] = useState('ALL');
+      const [toast, setToast] = useState('');
       const [syncing, setSyncing] = useState(false);
 
-      // Admin state (no hardcoded passcode in code; unlock via local session toggle or future Auth)
-      const [adminUnlocked, setAdminUnlocked] = useState(false);
-      const [newAlert, setNewAlert] = useState({ title: '', type: 'New Vacancy', link: 'https://', lastDate: '' });
-
-      // Typing test state (AHC RO)
-      const samplePassage =
-        'Accuracy matters more than raw speed in administrative typing evaluations. Read each line carefully and maintain steady rhythm.';
-      const [typedText, setTypedText] = useState('');
-
-      // Mains lab state (AHC RO)
-      const [mainsDraft, setMainsDraft] = useState('');
-
-      const [data, setData] = useState(() => {
+      // Shared feed state
+      const [shared, setShared] = useState(() => {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          return saved ? { ...INITIAL_DATA, ...JSON.parse(saved) } : INITIAL_DATA;
-        } catch {
-          return INITIAL_DATA;
-        }
+          const raw = localStorage.getItem('prepnova_shared_v1');
+          return raw ? { ...INITIAL_SHARED, ...JSON.parse(raw) } : INITIAL_SHARED;
+        } catch { return INITIAL_SHARED; }
+      });
+
+      // Strictly per-user isolated state
+      const userStorageKey = `prepnova_user_${profileId}_v1`;
+      const [userState, setUserState] = useState(() => {
+        try {
+          const raw = localStorage.getItem(userStorageKey);
+          return raw ? { ...INITIAL_USER_STATE, ...JSON.parse(raw) } : INITIAL_USER_STATE;
+        } catch { return INITIAL_USER_STATE; }
       });
 
       useEffect(() => {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch {}
-      }, [data]);
+          const raw = localStorage.getItem(userStorageKey);
+          setUserState(raw ? { ...INITIAL_USER_STATE, ...JSON.parse(raw) } : INITIAL_USER_STATE);
+        } catch { setUserState(INITIAL_USER_STATE); }
+      }, [userStorageKey]);
+
+      useEffect(() => {
+        try { localStorage.setItem('prepnova_shared_v1', JSON.stringify(shared)); } catch {}
+      }, [shared]);
+
+      useEffect(() => {
+        try { localStorage.setItem(userStorageKey, JSON.stringify(userState)); } catch {}
+      }, [userStorageKey, userState]);
+
+      // Pre-upload privacy modal
+      const [pendingDoc, setPendingDoc] = useState(null);
+      const [docName, setDocName] = useState('');
+      const [docNote, setDocNote] = useState('');
+
+      // PYQ test
+      const [answers, setAnswers] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+
+      // Backup text
+      const [backupJson, setBackupJson] = useState('');
 
       const notify = (msg) => {
-        setStatusMsg(msg);
-        setTimeout(() => setStatusMsg(''), 3500);
+        setToast(msg);
+        setTimeout(() => setToast(''), 3000);
       };
 
       const syncFeed = async () => {
-        const url = (data.autoFeedUrl || '').trim();
-        if (!isSafeHttpsUrl(url)) {
-          notify('Use a valid https:// JSON feed URL.');
-          return;
-        }
+        const url = (shared.feedUrl || '').trim();
+        if (!isSafeHttps(url)) return notify('Use a valid https:// feed URL.');
         setSyncing(true);
         try {
           const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error('Fetch failed');
+          if (!res.ok) throw new Error('bad status');
           const json = await res.json();
-          setData((prev) => ({
+          setShared((prev) => ({
             ...prev,
+            updatedAt: json.updatedAt || new Date().toISOString(),
             notifications: Array.isArray(json.notifications) ? json.notifications : prev.notifications,
             books: Array.isArray(json.books) ? json.books : prev.books,
           }));
-          notify('Synced updates.json successfully.');
+          notify('Synced updates.json');
         } catch {
-          notify('Could not sync updates.json. Check URL or CORS.');
-        } finally {
-          setSyncing(false);
-        }
+          notify('Sync failed. Check updates.json URL.');
+        } finally { setSyncing(false); }
       };
 
-      const visibleAlerts = useMemo(() => {
-        return data.notifications.filter((n) => {
-          const examMatch = adminUnlocked || n.exam === exam;
-          const typeMatch = filterType === 'ALL' || n.type === filterType;
-          return examMatch && typeMatch;
-        });
-      }, [data.notifications, exam, filterType, adminUnlocked]);
+      const examMeta = EXAMS[userState.exam] || EXAMS['AHC RO'];
 
-      const visibleBooks = useMemo(() => {
-        const q = searchBook.trim().toLowerCase();
-        return data.books.filter((b) => {
-          const examMatch = adminUnlocked || b.exam === exam;
-          const qMatch = !q || b.title.toLowerCase().includes(q) || b.content.toLowerCase().includes(q);
-          return examMatch && qMatch;
-        });
-      }, [data.books, exam, searchBook, adminUnlocked]);
+      const alerts = useMemo(() => (shared.notifications || []).filter((n) => {
+        const okExam = isAdmin || n.exam === userState.exam;
+        const okType = filter === 'ALL' || n.type === filter;
+        return okExam && okType;
+      }), [shared.notifications, userState.exam, filter, isAdmin]);
 
-      const addAlert = (e) => {
+      const autoPlan = useMemo(() => {
+        const pending = (userState.syllabus[userState.exam] || []).filter((s) => !s.done);
+        return pending.length
+          ? pending.map((p, i) => `${i + 1}. Focus on "${p.topic}" + 20 PYQs`)
+          : ['All listed topics done — run full mock & error review.'];
+      }, [userState.syllabus, userState.exam]);
+
+      const requestDocUpload = (e) => {
         e.preventDefault();
-        if (!adminUnlocked) return;
-        if (!newAlert.title.trim() || !isSafeHttpsUrl(newAlert.link.trim())) {
-          notify('Title and a valid https:// link are required.');
-          return;
-        }
-        const entry = {
-          id: 'n-' + Date.now(),
-          exam,
-          type: newAlert.type,
-          title: newAlert.title.trim(),
-          lastDate: newAlert.lastDate.trim() || 'Check Official',
-          link: newAlert.link.trim(),
-          summary: 'Added via PREPNOVA Admin panel.',
+        if (!docName.trim()) return;
+        const flags = scanSensitiveText(`${docName} ${docNote}`);
+        const payload = {
+          id: 'doc_' + Date.now(),
+          name: docName.trim(),
+          exam: userState.exam,
+          category: 'Uploaded Doc',
+          note: docNote.trim(),
+          addedAt: new Date().toLocaleString(),
         };
-        setData((prev) => ({ ...prev, notifications: [entry, ...prev.notifications] }));
-        setNewAlert({ title: '', type: 'New Vacancy', link: 'https://', lastDate: '' });
-        notify('Alert published.');
-      };
-
-      const toggleTask = (id) => {
-        setData((prev) => ({
-          ...prev,
-          timetable: prev.timetable.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
-        }));
-      };
-
-      const typingStats = useMemo(() => {
-        const words = typedText.trim() ? typedText.trim().split(/\s+/).length : 0;
-        let correct = 0;
-        for (let i = 0; i < typedText.length; i++) {
-          if (typedText[i] === samplePassage[i]) correct++;
+        if (flags.length > 0) {
+          setPendingDoc({ payload, flags });
+        } else {
+          commitDoc(payload);
         }
-        const acc = typedText.length ? Math.round((correct / typedText.length) * 100) : 100;
-        return { words, acc };
-      }, [typedText]);
+      };
 
-      const examMeta = EXAMS[exam];
+      const commitDoc = (payload) => {
+        setUserState((prev) => ({ ...prev, vaultDocs: [payload, ...(prev.vaultDocs || [])] }));
+        setDocName('');
+        setDocNote('');
+        setPendingDoc(null);
+        notify('Document registered in your private vault.');
+      };
+
+      const exportBackup = () => {
+        setBackupJson(JSON.stringify({ profileId, exportedAt: new Date().toISOString(), data: userState }, null, 2));
+        notify('Exported your isolated JSON backup.');
+      };
+
+      const restoreBackup = () => {
+        try {
+          const parsed = JSON.parse(backupJson);
+          if (!parsed || typeof parsed.data !== 'object') return notify('Invalid backup JSON.');
+          setUserState({ ...INITIAL_USER_STATE, ...parsed.data });
+          notify('Restored your backup.');
+        } catch {
+          notify('Could not parse JSON.');
+        }
+      };
+
+      const typingWords = userState.typingText.trim() ? userState.typingText.trim().split(/\s+/).length : 0;
 
       return (
-        <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">PREPNOVA</h1>
-              <p className="text-xs text-slate-400">
-                {examMeta.label} • {examMeta.marking} • {lang === 'HI+EN' ? 'Hindi / English' : lang}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={lang}
-                onChange={(e) => setLang(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm"
-              >
-                <option value="HI+EN">Bilingual (HI/EN)</option>
-                <option value="EN">English</option>
-                <option value="HI">Hindi</option>
-              </select>
-              <button
-                onClick={() => setAdminUnlocked((v) => !v)}
-                className={`px-3 py-1.5 rounded text-sm font-medium border ${
-                  adminUnlocked
-                    ? 'bg-emerald-950 border-emerald-600 text-emerald-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-200'
-                }`}
-              >
-                {adminUnlocked ? 'Admin Mode: ON' : 'Admin Mode: OFF'}
-              </button>
-            </div>
-          </header>
-
-          {statusMsg && (
-            <div className="bg-sky-950/70 border border-sky-700 text-sky-200 px-4 py-2.5 rounded text-sm">
-              {statusMsg}
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {Object.keys(EXAMS).map((key) => (
-              <button
-                key={key}
-                onClick={() => {
-                  setExam(key);
-                  if (!EXAMS[key].hasTyping && tab === 'typing') setTab('alerts');
-                  if (!EXAMS[key].hasMains && tab === 'mains') setTab('alerts');
-                }}
-                className={`px-3.5 py-1.5 rounded-full text-sm font-medium ${
-                  exam === key ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {key}
-              </button>
-            ))}
-          </div>
-
-          <nav className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-            {[
-              ['alerts', 'Notifications'],
-              ['books', 'Books Library'],
-              ['syllabus', 'Syllabus'],
-              ['plan', 'Daily Plan'],
-              ...(examMeta.hasTyping ? [['typing', 'Typing Test']] : []),
-              ...(examMeta.hasMains ? [['mains', 'Mains Lab']] : []),
-              ['feed', 'Sync Feed'],
-            ].map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`px-3 py-1.5 rounded text-sm ${
-                  tab === id ? 'bg-slate-100 text-slate-950 font-semibold' : 'bg-slate-900 text-slate-300'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          {tab === 'alerts' && (
-            <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-2">
-                  {['ALL', 'New Vacancy', 'Exam Alert'].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setFilterType(f)}
-                      className={`px-3 py-1 rounded text-xs ${
-                        filterType === f ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+        <div className="min-h-screen flex flex-col">
+          {/* Black & Red Command Center Header */}
+          <header className="bg-zinc-950 text-white border-b-2 border-red-600">
+            <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center font-black">P</div>
+                <div>
+                  <div className="font-black tracking-wide text-lg">PREP<span className="text-red-500">NOVA</span></div>
+                  <div className="text-[11px] text-zinc-400">Alpha • Isolated Profile: <span className="mono text-zinc-200">{profileId}</span></div>
                 </div>
-                <button
-                  onClick={syncFeed}
-                  disabled={syncing}
-                  className="px-3 py-1.5 rounded text-xs bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50"
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={userState.exam}
+                  onChange={(e) => setUserState((p) => ({ ...p, exam: e.target.value }))}
+                  className="bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1.5 text-sm"
                 >
-                  {syncing ? 'Syncing...' : 'Sync updates.json'}
-                </button>
-              </div>
+                  {Object.keys(EXAMS).map((k) => <option key={k} value={k}>{EXAMS[k].label}</option>)}
+                </select>
 
-              {adminUnlocked && (
-                <form onSubmit={addAlert} className="grid md:grid-cols-4 gap-2 bg-slate-900 p-3 rounded border border-slate-800">
-                  <input
-                    value={newAlert.title}
-                    onChange={(e) => setNewAlert({ ...newAlert, title: e.target.value })}
-                    placeholder="Alert title"
-                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
-                  />
-                  <select
-                    value={newAlert.type}
-                    onChange={(e) => setNewAlert({ ...newAlert, type: e.target.value })}
-                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
-                  >
-                    <option>New Vacancy</option>
-                    <option>Exam Alert</option>
-                  </select>
-                  <input
-                    value={newAlert.link}
-                    onChange={(e) => setNewAlert({ ...newAlert, link: e.target.value })}
-                    placeholder="https://official-link"
-                    className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5 text-sm"
-                  />
-                  <button className="bg-indigo-600 hover:bg-indigo-500 text-white rounded px-3 py-1.5 text-sm font-medium">
-                    Publish Alert
-                  </button>
-                </form>
-              )}
-
-              <div className="grid md:grid-cols-2 gap-3">
-                {visibleAlerts.map((n) => (
-                  <div key={n.id} className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-400">
-                      <span>{n.exam} • {n.type}</span>
-                      <span>Last Date: {n.lastDate || 'N/A'}</span>
-                    </div>
-                    <h3 className="font-semibold text-white">{n.title}</h3>
-                    <p className="text-sm text-slate-300">{n.summary}</p>
-                    {isSafeHttpsUrl(n.link) && (
-                      <a
-                        href={n.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block text-xs text-indigo-400 hover:underline"
-                      >
-                        Official Link →
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {tab === 'books' && (
-            <section className="space-y-4">
-              <input
-                value={searchBook}
-                onChange={(e) => setSearchBook(e.target.value)}
-                placeholder="Search books or notes..."
-                className="w-full md:w-80 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm"
-              />
-              <div className="grid md:grid-cols-2 gap-3">
-                {visibleBooks.map((b) => (
-                  <div key={b.id} className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
-                    <div className="text-xs text-slate-400">{b.exam}</div>
-                    <h3 className="font-semibold text-white">{b.title}</h3>
-                    <button
-                      onClick={() => setActiveBook(b)}
-                      className="text-xs px-3 py-1.5 rounded bg-indigo-600 text-white"
-                    >
-                      Open Reader
-                    </button>
-                  </div>
-                ))}
-              </div>
-              {activeBook && (
-                <div className="bg-slate-900 border border-indigo-500/60 rounded p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-white">{activeBook.title}</h4>
-                    <button onClick={() => setActiveBook(null)} className="text-xs text-slate-400 hover:text-white">
-                      Close
-                    </button>
-                  </div>
-                  <pre className="whitespace-pre-wrap text-sm text-slate-200 font-sans">{activeBook.content}</pre>
-                </div>
-              )}
-            </section>
-          )}
-
-          {tab === 'syllabus' && (
-            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
-              <h2 className="font-semibold text-white">{exam} Syllabus Modules</h2>
-              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
-                {(data.syllabus[exam] || []).map((topic) => (
-                  <li key={topic}>{topic}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {tab === 'plan' && (
-            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-2">
-              <h2 className="font-semibold text-white">Daily Timetable</h2>
-              {data.timetable.map((item) => (
-                <label key={item.id} className="flex items-center gap-3 text-sm py-1 cursor-pointer">
-                  <input type="checkbox" checked={item.done} onChange={() => toggleTask(item.id)} />
-                  <span className="text-slate-400">{item.slot}</span>
-                  <span className={item.done ? 'line-through text-slate-500' : 'text-slate-100'}>{item.task}</span>
-                </label>
-              ))}
-            </section>
-          )}
-
-          {tab === 'typing' && examMeta.hasTyping && (
-            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
-              <div className="flex justify-between text-sm text-slate-300">
-                <span>AHC RO Typing Practice</span>
-                <span>Words: {typingStats.words} • Accuracy: {typingStats.acc}%</span>
-              </div>
-              <p className="text-sm bg-slate-950 p-3 rounded border border-slate-800 text-slate-200">
-                {samplePassage}
-              </p>
-              <textarea
-                rows="4"
-                value={typedText}
-                onChange={(e) => setTypedText(e.target.value)}
-                placeholder="Start typing here..."
-                className="w-full bg-slate-950 border border-slate-700 rounded p-3 text-sm"
-              />
-            </section>
-          )}
-
-          {tab === 'mains' && examMeta.hasMains && (
-            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
-              <h2 className="font-semibold text-white">AHC RO Mains Translation / Precis Draft</h2>
-              <textarea
-                rows="6"
-                value={mainsDraft}
-                onChange={(e) => setMainsDraft(e.target.value)}
-                placeholder="Write your translation, precis, or essay draft..."
-                className="w-full bg-slate-950 border border-slate-700 rounded p-3 text-sm"
-              />
-              <div className="text-xs text-slate-400">
-                Words: {mainsDraft.trim() ? mainsDraft.trim().split(/\s+/).length : 0}
-              </div>
-            </section>
-          )}
-
-          {tab === 'feed' && (
-            <section className="bg-slate-900 border border-slate-800 rounded p-4 space-y-3">
-              <h2 className="font-semibold text-white">Automated JSON Feed (updates.json)</h2>
-              <div className="flex flex-wrap gap-2">
                 <input
-                  value={data.autoFeedUrl}
-                  onChange={(e) => setData((prev) => ({ ...prev, autoFeedUrl: e.target.value }))}
-                  className="flex-1 min-w-[260px] bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm"
+                  value={profileInput}
+                  onChange={(e) => setProfileInput(e.target.value)}
+                  placeholder="user id"
+                  className="w-28 bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-xs mono"
                 />
                 <button
-                  onClick={syncFeed}
-                  disabled={syncing}
-                  className="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-sm"
+                  onClick={() => {
+                    const clean = (profileInput || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+                    setProfileId(clean || 'student_1');
+                    setAnswers({});
+                    setSubmitted(false);
+                    notify(`Switched to isolated profile ${clean}`);
+                  }}
+                  className="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs"
                 >
-                  {syncing ? 'Syncing...' : 'Sync Now'}
+                  Switch User
+                </button>
+
+                <button
+                  onClick={() => setIsAdmin((v) => !v)}
+                  className={`px-3 py-1.5 rounded text-xs font-semibold border ${isAdmin ? 'bg-red-950 border-red-500 text-red-200' : 'bg-zinc-900 border-zinc-700'}`}
+                >
+                  {isAdmin ? 'Admin ON' : 'Admin OFF'}
                 </button>
               </div>
-            </section>
-          )}
+            </div>
+
+            <div className="max-w-6xl mx-auto px-4 pb-4 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">Active Target</span>
+                <h1 className="text-2xl font-black mt-1">{examMeta.label} <span className="text-red-500">Command Center</span></h1>
+                <p className="text-xs text-zinc-400">Marking: {examMeta.marking} • Private data isolated per profile</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2">
+                  <div className="text-[10px] text-zinc-400 uppercase">Alerts</div>
+                  <div className="text-xl font-black text-red-500">{alerts.length}</div>
+                </div>
+                <div className="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2">
+                  <div className="text-[10px] text-zinc-400 uppercase">My Docs</div>
+                  <div className="text-xl font-black">{(userState.vaultDocs || []).length}</div>
+                </div>
+              </div>
+            </div>
+
+            <nav className="bg-zinc-900/90 border-t border-zinc-800">
+              <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap gap-1.5">
+                {[
+                  ['alerts', 'Notifications'],
+                  ['books', 'Books'],
+                  ['syllabus', 'Syllabus'],
+                  ['plan', 'Timetable & Auto Plan'],
+                  ['mains', 'Mains Lab'],
+                  ['pyq', 'PYQ Arena'],
+                  ['vault', 'Docs & Privacy'],
+                  ['backup', 'JSON Backup'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setTab(id)}
+                    className={`px-3 py-1.5 rounded text-xs font-semibold ${tab === id ? 'bg-red-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </header>
+
+          {/* Calm Study Area */}
+          <main className="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+            {toast && <div className="bg-zinc-900 text-white px-4 py-2.5 rounded-lg text-sm">{toast}</div>}
+
+            {tab === 'alerts' && (
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex gap-1.5">
+                    {['ALL', 'New Vacancy', 'Exam Alert'].map((f) => (
+                      <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1 rounded text-xs border ${filter === f ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white border-zinc-300'}`}>{f}</button>
+                    ))}
+                  </div>
+                  <button onClick={syncFeed} disabled={syncing} className="px-3 py-1.5 rounded text-xs font-semibold bg-red-600 text-white">
+                    {syncing ? 'Syncing...' : 'Sync updates.json'}
+                  </button>
+                </div>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {alerts.map((n) => (
+                    <div key={n.id} className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5">
+                      <div className="text-[11px] text-stone-500">{n.exam} • {n.type}</div>
+                      <h3 className="font-bold text-zinc-900">{n.title}</h3>
+                      <p className="text-sm text-stone-600">{n.summary}</p>
+                      {isSafeHttps(n.link) && <a href={n.link} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-semibold text-red-600">Official Link ↗</a>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {tab === 'books' && (
+              <section className="grid md:grid-cols-2 gap-3">
+                {(shared.books || []).map((b) => (
+                  <div key={b.id} className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                    <div className="text-[11px] text-red-600 font-semibold">{b.exam}</div>
+                    <h3 className="font-bold">{b.title}</h3>
+                    <pre className="whitespace-pre-wrap text-xs bg-stone-50 p-3 rounded border border-stone-200">{b.content}</pre>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {tab === 'syllabus' && (
+              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                <h2 className="font-bold">{userState.exam} Syllabus Tracker</h2>
+                {(userState.syllabus[userState.exam] || []).map((item) => (
+                  <label key={item.id} className="flex items-center gap-2.5 text-sm py-1">
+                    <input
+                      type="checkbox"
+                      checked={item.done}
+                      onChange={() => setUserState((prev) => ({
+                        ...prev,
+                        syllabus: {
+                          ...prev.syllabus,
+                          [prev.exam]: prev.syllabus[prev.exam].map((s) => s.id === item.id ? { ...s, done: !s.done } : s),
+                        },
+                      }))}
+                    />
+                    <span className={item.done ? 'line-through text-stone-400' : ''}>{item.topic}</span>
+                  </label>
+                ))}
+              </section>
+            )}
+
+            {tab === 'plan' && (
+              <section className="grid md:grid-cols-2 gap-4">
+                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                  <h2 className="font-bold">Daily Timetable</h2>
+                  {userState.timetable.map((t) => (
+                    <label key={t.id} className="flex items-center justify-between text-sm py-1">
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={t.done}
+                          onChange={() => setUserState((prev) => ({
+                            ...prev,
+                            timetable: prev.timetable.map((x) => x.id === t.id ? { ...x, done: !x.done } : x),
+                          }))}
+                        />
+                        <span className={t.done ? 'line-through text-stone-400' : ''}>{t.task}</span>
+                      </span>
+                      <span className="text-xs mono text-stone-500">{t.slot}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                  <h2 className="font-bold">Auto Daily Plan</h2>
+                  <ul className="list-disc pl-5 text-sm space-y-1 text-stone-700">
+                    {autoPlan.map((line) => <li key={line}>{line}</li>)}
+                  </ul>
+                </div>
+              </section>
+            )}
+
+            {tab === 'mains' && (
+              <section className="grid md:grid-cols-2 gap-4">
+                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                  <h2 className="font-bold">Mains Answer Writing Lab</h2>
+                  <textarea
+                    rows="7"
+                    value={userState.mainsDraft}
+                    onChange={(e) => setUserState((p) => ({ ...p, mainsDraft: e.target.value }))}
+                    placeholder="Write translation, precis, or essay draft..."
+                    className="w-full border border-stone-300 rounded p-3 text-sm"
+                  />
+                </div>
+                <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-2">
+                  <div className="flex justify-between">
+                    <h2 className="font-bold">Typing Practice</h2>
+                    <span className="text-xs mono">Words: {typingWords}</span>
+                  </div>
+                  <textarea
+                    rows="7"
+                    value={userState.typingText}
+                    onChange={(e) => setUserState((p) => ({ ...p, typingText: e.target.value }))}
+                    placeholder="Practice typing passage..."
+                    className="w-full border border-stone-300 rounded p-3 text-sm mono"
+                  />
+                </div>
+              </section>
+            )}
+
+            {tab === 'pyq' && (
+              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-4">
+                <h2 className="font-bold">PYQ Bank &amp; Test Arena</h2>
+                {PYQ_SAMPLE.map((q) => (
+                  <div key={q.id} className="border border-stone-200 rounded-lg p-3 space-y-2">
+                    <div className="text-sm font-semibold">{q.q}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {q.opts.map((o, i) => (
+                        <button
+                          key={o}
+                          onClick={() => !submitted && setAnswers((a) => ({ ...a, [q.id]: i }))}
+                          className={`px-3 py-1 rounded text-xs border ${answers[q.id] === i ? 'bg-zinc-900 text-white' : 'bg-stone-50'}`}
+                        >
+                          {o}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <button onClick={() => setSubmitted(true)} className="px-4 py-2 rounded bg-red-600 text-white text-sm font-semibold">
+                  Submit Attempt
+                </button>
+                {submitted && (
+                  <div className="text-sm font-semibold">
+                    Score: {PYQ_SAMPLE.filter((q) => answers[q.id] === q.ans).length} / {PYQ_SAMPLE.length}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === 'vault' && (
+              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-4">
+                <h2 className="font-bold">Document Registry &amp; Privacy Scanner</h2>
+                <form onSubmit={requestDocUpload} className="grid md:grid-cols-3 gap-2">
+                  <input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="Document title / filename" className="border border-stone-300 rounded px-3 py-2 text-sm" />
+                  <input value={docNote} onChange={(e) => setDocNote(e.target.value)} placeholder="Short topic note (avoid personal IDs)" className="border border-stone-300 rounded px-3 py-2 text-sm" />
+                  <button className="bg-zinc-900 text-white rounded px-3 py-2 text-sm font-semibold">Register Doc</button>
+                </form>
+
+                {pendingDoc && (
+                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 space-y-2 text-sm">
+                    <div className="font-bold text-amber-900">Privacy Warning: possible sensitive info detected ({pendingDoc.flags.join(', ')}).</div>
+                    <div className="flex gap-2">
+                      <button onClick={() => commitDoc(pendingDoc.payload)} className="px-3 py-1 rounded bg-amber-900 text-white text-xs">Confirm Upload</button>
+                      <button onClick={() => setPendingDoc(null)} className="px-3 py-1 rounded border text-xs">Cancel</button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  {(userState.vaultDocs || []).map((d) => (
+                    <div key={d.id} className="border border-stone-200 rounded-lg p-3 text-sm flex justify-between">
+                      <div><span className="font-semibold">{d.name}</span> <span className="text-xs text-stone-500">({d.exam})</span></div>
+                      <span className="text-xs mono text-stone-400">{d.id}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {tab === 'backup' && (
+              <section className="bg-white border border-stone-200 rounded-xl p-4 space-y-3">
+                <h2 className="font-bold">JSON Backup &amp; Restore ({profileId})</h2>
+                <div className="flex gap-2">
+                  <button onClick={exportBackup} className="px-3 py-1.5 rounded bg-zinc-900 text-white text-xs font-semibold">Export JSON</button>
+                  <button onClick={restoreBackup} className="px-3 py-1.5 rounded bg-red-600 text-white text-xs font-semibold">Restore JSON</button>
+                </div>
+                <textarea rows="8" value={backupJson} onChange={(e) => setBackupJson(e.target.value)} className="w-full border border-stone-300 rounded p-3 text-xs mono" placeholder="Backup JSON appears here..." />
+              </section>
+            )}
+          </main>
         </div>
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
 </body>
 </html>
