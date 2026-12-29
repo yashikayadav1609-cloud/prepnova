@@ -1,492 +1,351 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PREPNOVA — Command Center</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #faf8f5; color: #18181b; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    header { background: #0b0b0d; color: #fff; border-bottom: 3px solid #e11d2e; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 18px; }
-    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #27272a; padding-bottom: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ef233c, #b91c1c); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
-    .brand-name { font-weight: 900; font-size: 18px; letter-spacing: .5px; }
-    .brand-name span { color: #ef4444; }
-    .sub { font-size: 11px; color: #a1a1aa; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    select, input[type="text"], textarea { font-family: inherit; font-size: 13px; border-radius: 8px; border: 1px solid #d4d4d8; padding: 8px 10px; }
-    header select, header input { background: #16161a; border-color: #3f3f46; color: #fff; }
-    .btn { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
-    .btn-red { background: #e11d2e; color: #fff; }
-    .btn-dark { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
-    .btn-light { background: #fff; color: #18181b; border: 1px solid #d4d4d8; }
-    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 8px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #2a1215; border: 1px solid #7f1d1d; color: #f87171; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-    h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; }
-    h1 span { color: #ef4444; }
-    .kpis { display: flex; gap: 10px; }
-    .kpi { background: #16161a; border: 1px solid #27272a; border-radius: 10px; padding: 10px 16px; min-width: 110px; }
-    .kpi small { display: block; font-size: 10px; color: #a1a1aa; text-transform: uppercase; font-weight: 700; }
-    .kpi strong { font-size: 22px; font-weight: 900; }
-    nav { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
-    nav button { background: transparent; color: #d4d4d8; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    nav button.active { background: #e11d2e; color: #fff; }
-    nav button:hover:not(.active) { background: #27272a; color: #fff; }
-    main { max-width: 1120px; margin: 0 auto; padding: 20px 18px 40px; }
-    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #f4f4f5; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 700; }
-    .toast { background: #18181b; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
-    .bar { width: 100%; height: 10px; background: #f4f4f5; border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .bar > div { height: 100%; background: #e11d2e; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e7e5e4; border-radius: 10px; margin-bottom: 8px; }
-    .done { text-decoration: line-through; color: #a1a1aa; }
-    textarea { width: 100%; }
-    .opt { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #d4d4d8; background: #faf8f5; cursor: pointer; font-size: 13px; }
-    .opt.sel { background: #18181b; color: #fff; border-color: #18181b; }
-    .opt.right { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
-    .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .exp { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border-left: 3px solid #e11d2e; font-size: 12.5px; color: #334155; }
-    .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 13px; color: #78350f; }
-    pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e5e4; padding: 12px; border-radius: 10px; font-size: 13px; margin: 8px 0 0; line-height: 1.55; }
-    a { color: #e11d2e; font-weight: 700; text-decoration: none; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SSC CGL Mains English PYQ Test — Full 25-Question Set</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-2: #1e232d;
+    --text: #f3f5f8;
+    --muted: #9aa3b2;
+    --accent: #ef4444;
+    --ok: #16a34a;
+    --ok-bg: rgba(22, 163, 74, 0.14);
+    --bad: #dc2626;
+    --bad-bg: rgba(220, 38, 38, 0.14);
+    --border: #2a303c;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .topbar {
+    position: sticky; top: 10px; z-index: 10;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .title { font-size: 18px; font-weight: 700; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pill { background: var(--card-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .btn {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 7px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .passage {
+    background: #141821; border: 1px solid #334155; border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 15px 17px; margin: 18px 0 12px; line-height: 1.65; font-size: 14.5px; color: #e2e8f0;
+  }
+  .passage-title { font-size: 12px; color: #fca5a5; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin-bottom: 6px; }
+  .qcard {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px;
+  }
+  .qmeta { font-size: 12px; color: #fca5a5; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; margin-bottom: 6px; }
+  .qtext { font-size: 15px; line-height: 1.6; margin-bottom: 12px; font-weight: 500; white-space: pre-line; }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    text-align: left; width: 100%; background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; font-size: 14px; cursor: pointer;
+    transition: .15s ease;
+  }
+  .opt:hover:not(:disabled) { border-color: #64748b; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: #dcfce7; font-weight: 600; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: #fee2e2; font-weight: 600; }
+  .opt:disabled { cursor: default; opacity: .95; }
+  .fb {
+    margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13.5px; line-height: 1.45; display: none;
+  }
+  .fb.ok { display: block; background: var(--ok-bg); border: 1px solid rgba(22,163,74,.45); color: #bbf7d0; }
+  .fb.bad { display: block; background: var(--bad-bg); border: 1px solid rgba(220,38,38,.45); color: #fecaca; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="topbar">
-        <div class="brand">
-          <div class="logo">P</div>
-          <div>
-            <div class="brand-name">PREP<span>NOVA</span></div>
-            <div class="sub">Zero-CDN Build • <span id="lblProfile">Profile</span>: <span id="activeProfile" class="mono">student_1</span></div>
-          </div>
-        </div>
-        <div class="controls">
-          <select id="examSelect">
-            <option value="SSC CGL Mains">SSC CGL Mains (+3 / -1)</option>
-            <option value="AHC RO">AHC RO/ARO (+1 / 0)</option>
-            <option value="UPSI">UPSI (+2.5 / 0)</option>
-            <option value="JEE">JEE (+4 / -1)</option>
-          </select>
-          <input type="text" id="profileInput" value="student_1" style="width:105px" />
-          <button class="btn btn-dark" onclick="switchProfile()">Switch</button>
-          <button class="btn btn-dark" id="langBtn" onclick="toggleLang()">EN / HI</button>
-          <button class="btn btn-dark" id="adminBtn" onclick="toggleAdmin()">Admin OFF</button>
-        </div>
-      </div>
-
-      <div class="hero">
-        <div>
-          <span class="badge" id="lblTarget">Active Target</span>
-          <h1><span id="heroExam" style="color:#fff">SSC CGL Mains</span> <span>Command Center</span></h1>
-          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • 9-Year English PYQ &amp; Learning Pack Loaded</div>
-        </div>
-        <div class="kpis">
-          <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts" style="color:#ef4444">0</strong></div>
-          <div class="kpi"><small id="lblBooks">Books Ready</small><strong id="kpiBooks">0</strong></div>
-        </div>
-      </div>
-
-      <nav id="navTabs"></nav>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="title">SSC CGL Mains English — Full 25-Question PYQ Test</div>
+      <div class="sub">Marking: +3 Sahi / -1 Galat (Mains Pattern) • Includes Cloze Test &amp; Para Jumbles</div>
     </div>
-  </header>
+    <div class="stats">
+      <div class="pill" id="scorePill">Score: 0 / 75</div>
+      <div class="pill" id="accPill">Attempted: 0/25</div>
+      <button class="btn" onclick="resetTest()">Reset</button>
+    </div>
+  </div>
+  <div id="quiz"></div>
+</div>
 
-  <main>
-    <div id="toast" class="toast"></div>
-    <div id="view"></div>
-  </main>
+<script>
+const CLOZE_PASSAGE = `Digital public infrastructure has fundamentally reshaped how citizens access essential services. While online portals have (11) ______ bureaucratic delays, uneven digital literacy continues to (12) ______ millions in rural areas. Bridging this gap requires not only faster connectivity (13) ______ also localized interfaces in regional languages. If executed with strong privacy safeguards, these platforms can foster genuine inclusion rather than (14) ______ existing inequalities. Ultimately, technology succeeds only when it remains (15) ______ to the most vulnerable user.`;
 
-  <script>
-    const EXAMS = {
-      'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', pos: 3, neg: 1 },
-      'AHC RO': { label: 'AHC RO/ARO', marking: '+1 / 0', pos: 1, neg: 0 },
-      'UPSI': { label: 'UPSI', marking: '+2.5 / 0', pos: 2.5, neg: 0 },
-      'JEE': { label: 'JEE Main', marking: '+4 / -1', pos: 4, neg: 1 }
-    };
+const QUESTIONS = [
+  {
+    tag: "Error Spotting • Subject-Verb / Inversion",
+    q: "No sooner had the committee submitted its report (A) / than the opposition demanded (B) / a debate in the House. (C) / No error (D)",
+    opts: ["(A)", "(B)", "(C)", "(D)"],
+    ans: 3,
+    exp: "Sahi hai — No error. 'No sooner' ke saath inversion ('had the committee') aur correlative 'than' dono bilkul sahi hain."
+  },
+  {
+    tag: "Error Spotting • Conditional / Subjunctive",
+    q: "Had I knew about the revised syllabus earlier, (A) / I would have prioritized (B) / quantitative aptitude. (C) / No error (D)",
+    opts: ["(A)", "(B)", "(C)", "(D)"],
+    ans: 0,
+    exp: "Galat (A) mein hai. Third conditional inversion mein 'Had + subject + V3' aata hai, isliye 'knew' ki jagah 'known' hoga."
+  },
+  {
+    tag: "Sentence Improvement • Preposition & Collocation",
+    q: "The minister's remarks were tantamount to an open invitation for protest.",
+    opts: ["an open invitation to", "a open invitation for", "an open inviting to", "No improvement"],
+    ans: 0,
+    exp: "Sahi 'an open invitation to' hai. 'Invitation' ke saath fixed preposition 'to' (kis cheez ka bulawa) aata hai."
+  },
+  {
+    tag: "Sentence Improvement • Parallelism / Gerund",
+    q: "She prefers to read editorial columns than to watch noisy debates.",
+    opts: ["reading editorial columns to watching", "read editorial columns than watch", "to reading editorial columns than watching", "No improvement"],
+    ans: 0,
+    exp: "Sahi 'reading editorial columns to watching' hai. 'Prefer' ke saath comparison mein 'to' aata hai, 'than' nahi."
+  },
+  {
+    tag: "Active / Passive Voice",
+    q: "By whom was the ancient manuscript translated into English?",
+    opts: [
+      "Who translated the ancient manuscript into English?",
+      "Who has translated the ancient manuscript into English?",
+      "Whom translated the ancient manuscript into English?",
+      "Who was translating the ancient manuscript into English?"
+    ],
+    ans: 0,
+    exp: "Sahi option 1 hai. 'By whom' ka active 'Who' banta hai aur 'was translated' (Simple Past Passive) Simple Past Active 'translated' mein badalta hai."
+  },
+  {
+    tag: "Direct / Indirect Narration",
+    q: "The coach said to the players, \"Let us review the match footage before training.\"",
+    opts: [
+      "The coach suggested to the players that they should review the match footage before training.",
+      "The coach ordered the players to reviewed the match footage before training.",
+      "The coach asked the players if they review the match footage before training.",
+      "The coach told the players that let them review the match footage before training."
+    ],
+    ans: 0,
+    exp: "Sahi option 1 hai. 'Let us' proposal/suggestion dikhata hai, jiska indirect 'suggested/proposed that + subject + should + V1' banta hai."
+  },
+  {
+    tag: "Vocabulary • One Word Substitution",
+    q: "A person who is indifferent to pleasure or pain and endures hardship calmly:",
+    opts: ["Stoic", "Cynic", "Epicure", "Fastidious"],
+    ans: 0,
+    exp: "Sahi 'Stoic' hai. 'Cynic' har cheez mein burai dhundhne wala, 'Epicure' luxury/food lover, aur 'Fastidious' nakhrebas hota hai."
+  },
+  {
+    tag: "Vocabulary • Idioms & Phrases",
+    q: "To bite the bullet",
+    opts: [
+      "To accept a difficult or unpleasant situation bravely",
+      "To retreat from an argument at the last moment",
+      "To exaggerate a minor setback in public",
+      "To blame subordinates for one's own delay"
+    ],
+    ans: 0,
+    exp: "Sahi arth 'kisi mushkil ya kadwi baat/faisle ko himmat se accept karna' hai."
+  },
+  {
+    tag: "Vocabulary • Synonyms (PYQ Favorite)",
+    q: "Select the most appropriate synonym of EPHEMERAL.",
+    opts: ["Transient", "Perpetual", "Obdurate", "Lucid"],
+    ans: 0,
+    exp: "Sahi 'Transient' hai (kshanik / short-lived). 'Perpetual' iska antonym hai, 'Obdurate' ziddi, aur 'Lucid' spasht."
+  },
+  {
+    tag: "Fill in the Blanks • Context & Tone",
+    q: "The audit revealed several ______ in the procurement logs that required immediate explanation.",
+    opts: ["discrepancies", "concurrences", "amenities", "vindications"],
+    ans: 0,
+    exp: "Sahi 'discrepancies' hai (visangatiyan / mismatches). Logs mein error ke liye 'discrepancies' sabse exact word hai."
+  },
+  // --- NEW 15 QUESTIONS (Q11 - Q25) ---
+  {
+    clozeStart: true,
+    tag: "Cloze Test • Blank (11)",
+    q: "Select the most appropriate option to fill in blank (11).",
+    opts: ["curtailed", "prolonged", "fabricated", "neglected"],
+    ans: 0,
+    exp: "Sahi 'curtailed' hai (kam karna / ghatana). Online portals ne bureaucratic delays ko kam kiya hai — yahan positive tone chahiye."
+  },
+  {
+    tag: "Cloze Test • Blank (12)",
+    q: "Select the most appropriate option to fill in blank (12).",
+    opts: ["exclude", "empower", "validate", "exempt"],
+    ans: 0,
+    exp: "Sahi 'exclude' hai (alag/bahar rakhna). 'While' contrast dikhata hai, isliye uneven digital literacy rural logon ko bahar rakh rahi hai."
+  },
+  {
+    tag: "Cloze Test • Blank (13)",
+    q: "Select the most appropriate option to fill in blank (13).",
+    opts: ["but", "and", "or", "yet"],
+    ans: 0,
+    exp: "Sahi 'but' hai. Fixed correlative conjunction pair 'not only ... but also' hota hai."
+  },
+  {
+    tag: "Cloze Test • Blank (14)",
+    q: "Select the most appropriate option to fill in blank (14).",
+    opts: ["amplifying", "alleviating", "resolving", "dissolving"],
+    ans: 0,
+    exp: "Sahi 'amplifying' hai (badhana). 'Rather than' contrast dikhata hai — inclusion badhana, na ki existing inequalities ko aur badhana."
+  },
+  {
+    tag: "Cloze Test • Blank (15)",
+    q: "Select the most appropriate option to fill in blank (15).",
+    opts: ["accessible", "oblivious", "averse", "redundant"],
+    ans: 0,
+    exp: "Sahi 'accessible' hai (pahunch ke andar / sulabh). 'Accessible to' fixed preposition collocation hai."
+  },
+  {
+    tag: "Para Jumble (PQRS) • Mains Pattern",
+    q: "Rearrange the sentences to form a meaningful paragraph:\nP. Consequently, small vendors shifted rapidly to QR-based payments.\nQ. Within a few years, smartphone penetration surged across Tier-2 and Tier-3 towns.\nR. This behavioral shift lowered cash-handling costs and created verifiable credit trails.\nS. Combined with zero-fee transfer rails, digital wallets became effortless to adopt.",
+    opts: ["QSPR", "QSRP", "SQPR", "PQSR"],
+    ans: 0,
+    exp: "Sahi order QSPR hai. Q topic introduce karta hai, S 'Combined with' se usko jodta hai, P 'Consequently' se result deta hai, aur R 'This behavioral shift' se conclude karta hai."
+  },
+  {
+    tag: "Para Jumble (PQRS) • Logical Flow",
+    q: "Rearrange the sentences to form a meaningful paragraph:\nP. Yet, merely planting saplings without protecting them yields poor survival rates.\nQ. Urban heat islands are forcing municipal bodies to rethink concrete-heavy planning.\nR. Therefore, long-term maintenance and native species selection are essential.\nS. Expanding tree canopy cover is widely recognized as an effective cooling measure.",
+    opts: ["QSPR", "QPSR", "SQPR", "SPRQ"],
+    ans: 0,
+    exp: "Sahi order QSPR hai. Q problem batata hai, S solution deta hai, P 'Yet' se flaw dikhata hai, aur R 'Therefore' se final conclusion deta hai."
+  },
+  {
+    tag: "Para Jumble (PQRS) • Pronoun Reference",
+    q: "Rearrange the sentences to form a meaningful paragraph:\nP. These subtle errors often go unnoticed during a rushed first reading.\nQ. Professional editors therefore recommend setting a draft aside before revising it.\nR. Writers frequently grow overly familiar with the phrasing of their own drafts.\nS. Returning with fresh eyes makes awkward transitions immediately visible.",
+    opts: ["RPQS", "RQPS", "PRQS", "QRPS"],
+    ans: 0,
+    exp: "Sahi order RPQS hai. R base idea hai, P 'These subtle errors' usse connect karta hai, Q 'therefore' se advice deta hai, aur S us advice ka fayda batata hai."
+  },
+  {
+    tag: "Error Spotting • Subject-Verb Agreement",
+    q: "Each of the newly appointed inspectors (A) / were asked to submit (B) / a weekly compliance report. (C) / No error (D)",
+    opts: ["(A)", "(B)", "(C)", "(D)"],
+    ans: 1,
+    exp: "Galat (B) mein hai. 'Each of + plural noun' ke saath hamesha singular verb aata hai, isliye 'were' ki jagah 'was' hoga."
+  },
+  {
+    tag: "Error Spotting • Tense / Since & For",
+    q: "The research team is working (A) / on this vaccine candidate (B) / since October last year. (C) / No error (D)",
+    opts: ["(A)", "(B)", "(C)", "(D)"],
+    ans: 0,
+    exp: "Galat (A) mein hai. 'Since + point of time' ke saath Present Perfect Continuous ('has been working') use hota hai, 'is working' nahi."
+  },
+  {
+    tag: "Sentence Improvement • Phrasal Verb",
+    q: "The board decided to call out the meeting because the chairperson was unwell.",
+    opts: ["call off", "call in", "call upon", "No improvement"],
+    ans: 0,
+    exp: "Sahi 'call off' hai (radd / cancel karna). 'Call out' ka arth challenge karna ya naam lekar bulana hota hai."
+  },
+  {
+    tag: "Active / Passive Voice • Imperative",
+    q: "Do not disclose confidential tender documents to unauthorized persons.",
+    opts: [
+      "Let confidential tender documents not be disclosed to unauthorized persons.",
+      "Confidential tender documents were not disclosed to unauthorized persons.",
+      "Let not confidential tender documents disclosed to unauthorized persons.",
+      "Unauthorized persons should not be disclosed confidential tender documents."
+    ],
+    ans: 0,
+    exp: "Sahi option 1 hai. Negative imperative ka passive structure 'Let + object + not + be + V3' banta hai."
+  },
+  {
+    tag: "Direct / Indirect Narration • Interrogative",
+    q: "The interviewer asked Meera, \"Why did you leave your previous organization?\"",
+    opts: [
+      "The interviewer asked Meera why she had left her previous organization.",
+      "The interviewer asked Meera why had she left her previous organization.",
+      "The interviewer asked Meera why did she leave her previous organization.",
+      "The interviewer asked Meera that why she left her previous organization."
+    ],
+    ans: 0,
+    exp: "Sahi option 1 hai. Indirect wh-question assertive order (subject + verb) leta hai aur Simple Past ('did leave') Past Perfect ('had left') mein badalta hai."
+  },
+  {
+    tag: "Vocabulary • Antonyms (PYQ Favorite)",
+    q: "Select the most appropriate antonym of PRAGMATIC.",
+    opts: ["Idealistic", "Practical", "Shrewd", "Sensible"],
+    ans: 0,
+    exp: "Sahi 'Idealistic' hai (aadarshwadi). 'Pragmatic' ka arth vyavaharik/practical hota hai, isliye baaki teeno synonyms hain."
+  },
+  {
+    tag: "Vocabulary • Spelling Check (Mains Favorite)",
+    q: "Identify the correctly spelt word.",
+    opts: ["Conscientious", "Conscentious", "Consientious", "Conscientous"],
+    ans: 0,
+    exp: "Sahi spelling 'Conscientious' (C-O-N-S-C-I-E-N-T-I-O-U-S) hai, jiska arth imandar aur kartavyanishth (thorough/diligent) hota hai."
+  }
+];
 
-    const NOTIFS = [
-      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II English Strategy (45 Qs × 3M)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: 'English carries 135 marks (+3 / -1). Focus on RC, Cloze Test, Voice, Narration, PQRS & Error Spotting.' },
-      { id: 'n2', exam: 'AHC RO', type: 'Exam Alert', title: 'AHC RO/ARO Pattern & Typing Check', lastDate: 'Upcoming', link: 'https://www.allahabadhighcourt.in/', summary: '500-word English typing (50M, 20 Min) + Translation, Precis & Essay.' },
-      { id: 'n3', exam: 'UPSI', type: 'New Vacancy', title: 'UP Police SI Recruitment Update', lastDate: 'Check Official', link: 'https://uppbpb.gov.in/', summary: 'No negative marking (+2.5 / 0). Focus on Mool Vidhi & Constitution.' },
-      { id: 'n4', exam: 'JEE', type: 'Exam Alert', title: 'JEE Main Session Notice', lastDate: 'Upcoming', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking. Revise NCERT & high-yield PYQs.' }
-    ];
+let state = QUESTIONS.map(() => ({ picked: null }));
 
-    const BOOKS = [
-      {
-        id: 'b_eng_rules', exam: 'SSC CGL Mains', title: '1. Golden Grammar Rules (Error Spotting & Improvement)',
-        content:
-          '• No sooner ... than / Hardly or Scarcely ... when (use inversion: had + subject + V3).\n' +
-          '• Neither of / Either of / Each of / One of + Plural Noun + Singular Verb.\n' +
-          '• Along with / Together with / As well as: verb agrees with the FIRST subject.\n' +
-          '• Lest ... should (never use "not" after lest).\n' +
-          '• Conditional Type 3: If + Subject + had + V3, Subject + would have + V3.\n' +
-          '• Prefer / Senior / Junior / Superior / Prior take "to", not "than".\n' +
-          '• Since (point of time) vs For (duration of time) — use with Perfect/Perfect Continuous.'
-      },
-      {
-        id: 'b_eng_voice', exam: 'SSC CGL Mains', title: '2. Active–Passive & Narration Cheat Sheet',
-        content:
-          '• Simple Present (V1/V5) → is/am/are + V3\n' +
-          '• Simple Past (V2) → was/were + V3\n' +
-          '• Present/Past Perfect (has/have/had + V3) → has/have/had + been + V3\n' +
-          '• Continuous (is/was + V-ing) → is/was + being + V3\n' +
-          '• Modals (can/will/must + V1) → modal + be + V3\n' +
-          '• Narration Time Shifts: now→then, today→that day, yesterday→the previous day, tomorrow→the next day, ago→before.'
-      },
-      {
-        id: 'b_eng_vocab', exam: 'SSC CGL Mains', title: '3. High-Frequency Idioms & One-Word Pack',
-        content:
-          'IDIOMS:\n' +
-          '• Bite the bullet — Face a tough situation bravely\n' +
-          '• Burn the midnight oil — Work/study late into the night\n' +
-          '• Break the ice — Start a conversation in an awkward setting\n' +
-          '• Call it a day — Stop working for the day\n' +
-          '• Once in a blue moon — Very rarely\n' +
-          '• Under the weather — Feeling unwell\n\n' +
-          'ONE-WORD SUBSTITUTIONS:\n' +
-          '• Altruist — One who selflessly helps others\n' +
-          '• Bureaucracy — Government run by officials\n' +
-          '• Ephemeral — Lasting for a very short time\n' +
-          '• Ubiquitous — Present everywhere\n' +
-          '• Philanthropist — Lover of mankind'
-      },
-      {
-        id: 'b_eng_rc', exam: 'SSC CGL Mains', title: '4. RC, Cloze Test & PQRS Strategy',
-        content:
-          '• Cloze Test: Read the full paragraph first to lock the tense & tone (+ve / -ve).\n' +
-          '• PQRS: Find the independent opening noun sentence, then pair pronouns (he/this/they) with their nouns.\n' +
-          '• RC: Read questions quickly first, eliminate extreme options ("only", "never", "always").\n' +
-          '• Accuracy Rule (+3/-1): Avoid blind guesses when all 4 options look unfamiliar.'
-      },
-      { id: 'b1', exam: 'AHC RO', title: 'High Court Legal Glossary (HI/EN)', content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification\nन्यायपालिका — Judiciary' },
-      { id: 'b3', exam: 'UPSI', title: 'Constitution Quick Articles Digest', content: 'Article 14: Equality before law\nArticle 19: Six freedoms\nArticle 21: Life & personal liberty\nArticle 32: Constitutional Remedies' },
-      { id: 'b4', exam: 'JEE', title: 'JEE Formula Capsule', content: 'λ ≈ 12.27 / √V Å\nK_max = hv - φ₀' }
-    ];
+function render() {
+  const root = document.getElementById("quiz");
+  root.innerHTML = "";
+  let score = 0, attempted = 0;
 
-    // 2017-2025 pattern-based SSC CGL Mains English PYQ-style practice bank
-    const PYQS = [
-      { id: 'e1', year: '2025', exam: 'SSC CGL Mains', tag: 'Voice', q: 'Active/Passive: "The committee has approved the revised marking scheme."', opts: ['The revised marking scheme is approved by the committee.', 'The revised marking scheme has been approved by the committee.', 'The committee approved the revised marking scheme.', 'The revised marking scheme had been approved.'], ans: 1, exp: 'Present Perfect (has + V3) converts to "has been + V3".' },
-      { id: 'e2', year: '2025', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Find the error: "Each of the candidates / have submitted / the required documents / on time."', opts: ['Each of the candidates', 'have submitted', 'the required documents', 'on time'], ans: 1, exp: '"Each of + plural noun" takes a singular verb ("has submitted").' },
-      { id: 'e3', year: '2024', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Error Spotting: "No sooner had the notification been released than the aspirants began revising."', opts: ['No error', 'Replace than with when', 'Replace had with have', 'Replace began with begin'], ans: 0, exp: '"No sooner ... than" with inverted auxiliary ("had + subject + V3") is grammatically correct.' },
-      { id: 'e4', year: '2024', exam: 'SSC CGL Mains', tag: 'Narration', q: 'Indirect Speech: He said to me, "I will finish the mock test tomorrow."', opts: ['He told me that he will finish the mock test tomorrow.', 'He told me that he would finish the mock test the next day.', 'He said me that he would finish the mock test the next day.', 'He told me I would finish the mock test today.'], ans: 1, exp: '"said to" → "told", "will" → "would", "tomorrow" → "the next day".' },
-      { id: 'e5', year: '2023', exam: 'SSC CGL Mains', tag: 'Idiom', q: 'Idiom: "Bite the bullet" means:', opts: ['Run away from danger', 'Face a difficult situation bravely', 'Speak rudely', 'Celebrate too early'], ans: 1, exp: 'To bite the bullet means to endure a tough or unavoidable task with courage.' },
-      { id: 'e6', year: '2023', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Sentence Improvement: "The manager, along with his assistants, are attending the meeting."', opts: ['were attending', 'is attending', 'have been attending', 'No improvement'], ans: 1, exp: 'With "along with", the verb agrees with the first subject ("The manager" → singular "is attending").' },
-      { id: 'e7', year: '2022', exam: 'SSC CGL Mains', tag: 'One-Word', q: 'One-word substitution: A government run by state officials.', opts: ['Democracy', 'Bureaucracy', 'Autocracy', 'Plutocracy'], ans: 1, exp: 'Bureaucracy = rule by officials/departments.' },
-      { id: 'e8', year: '2022', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'Antonym of "EPHEMERAL":', opts: ['Brief', 'Permanent', 'Fragile', 'Temporary'], ans: 1, exp: 'Ephemeral means short-lived; its opposite is permanent.' },
-      { id: 'e9', year: '2021', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'Synonym of "CANDID":', opts: ['Frank', 'Secretive', 'Harsh', 'Lazy'], ans: 0, exp: 'Candid means truthful, straightforward, and frank.' },
-      { id: 'e10', year: '2021', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Fill in the blank: "Walk carefully lest you ______ fall."', opts: ['will', 'would', 'should', 'do not'], ans: 2, exp: '"Lest" is always followed by "should" (and never takes "not").' },
-      { id: 'e11', year: '2020', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Fill in the blank: "If she ______ harder, she would have cleared Tier-II."', opts: ['worked', 'has worked', 'had worked', 'works'], ans: 2, exp: 'Third conditional: If + had + V3 → would have + V3.' },
-      { id: 'e12', year: '2020', exam: 'SSC CGL Mains', tag: 'Idiom', q: 'Idiom: "Burn the midnight oil" means:', opts: ['Waste resources', 'Work or study late into the night', 'Get angry quickly', 'Travel at night'], ans: 1, exp: 'Studying/working late at night.' },
-      { id: 'e13', year: '2019', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Find the error: "He is senior / than me / by five years / in the department."', opts: ['He is senior', 'than me', 'by five years', 'No error'], ans: 1, exp: 'Adjectives ending in -ior (senior, junior, superior, prior) take "to", not "than".' },
-      { id: 'e14', year: '2019', exam: 'SSC CGL Mains', tag: 'One-Word', q: 'One-word substitution: One who is present everywhere.', opts: ['Omniscient', 'Omnipotent', 'Omnipresent', 'Optimist'], ans: 2, exp: 'Omnipresent = present everywhere; Omniscient = all-knowing; Omnipotent = all-powerful.' },
-      { id: 'e15', year: '2018', exam: 'SSC CGL Mains', tag: 'Spelling', q: 'Choose the correctly spelt word:', opts: ['Accomodation', 'Accommodation', 'Acommodation', 'Accommadation'], ans: 1, exp: 'Double "c" and double "m": Ac-com-mo-da-tion.' },
-      { id: 'e16', year: '2018', exam: 'SSC CGL Mains', tag: 'Voice', q: 'Active/Passive: "Open the door."', opts: ['The door is opened.', 'Let the door be opened.', 'You are told to door open.', 'The door was opened.'], ans: 1, exp: 'Imperative commands use "Let + object + be + V3".' },
-      { id: 'e17', year: '2017', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Find the error: "He has been living / in Agra / since five years."', opts: ['He has been living', 'in Agra', 'since five years', 'No error'], ans: 2, exp: 'Use "for" for a duration of time ("for five years").' },
-      { id: 'e18', year: '2017', exam: 'SSC CGL Mains', tag: 'Vocab', q: 'One-word substitution: A lover of mankind.', opts: ['Misanthrope', 'Philanthropist', 'Pessimist', 'Stoic'], ans: 1, exp: 'Philanthropist = lover of mankind; Misanthrope = hater of mankind.' },
-      { id: 'q_ahc', year: '2024', exam: 'AHC RO', tag: 'Legal', q: 'In legal drafting, "अधिसूचना" translates to:', opts: ['Petition', 'Notification', 'Judgment', 'Hearing'], ans: 1, exp: 'अधिसूचना = Notification; याचिका = Petition; सुनवाई = Hearing.' },
-      { id: 'q_upsi', year: '2023', exam: 'UPSI', tag: 'Polity', q: 'Which Article is the "Heart and Soul" of the Constitution?', opts: ['Article 14', 'Article 19', 'Article 21', 'Article 32'], ans: 3, exp: 'Dr. B. R. Ambedkar described Article 32 (Constitutional Remedies) as the heart and soul of the Constitution.' }
-    ];
-
-    const TABS = [
-      ['pyq', 'PYQ Arena', 'PYQ टेस्ट'],
-      ['books', 'Books & Notes', 'किताबें & नोट्स'],
-      ['alerts', 'Notifications', 'सूचनाएं'],
-      ['syllabus', 'Syllabus', 'सिलेबस'],
-      ['plan', 'Timetable & Auto Plan', 'टाइमटेबल'],
-      ['mains', 'Mains & Typing', 'मेंस & टाइपिंग'],
-      ['vault', 'Docs & Privacy', 'प्राइवेसी वॉल्ट'],
-      ['backup', 'JSON Backup', 'बैकअप']
-    ];
-
-    const DEFAULT_USER = {
-      exam: 'SSC CGL Mains',
-      lang: 'EN',
-      syllabus: {
-        'SSC CGL Mains': [
-          { id: 'sc1', topic: 'English: Error Spotting & Golden Rules', done: false },
-          { id: 'sc2', topic: 'English: Active/Passive Voice & Narration', done: false },
-          { id: 'sc3', topic: 'English: Idioms, One-Word & Vocab (2017–2025)', done: false },
-          { id: 'sc4', topic: 'English: Reading Comprehension & Cloze Test', done: false },
-          { id: 'sc5', topic: 'English: Para-Jumbles (PQRS) Drills', done: false },
-          { id: 'sc6', topic: 'Quantitative Abilities & Reasoning', done: false }
-        ],
-        'AHC RO': [
-          { id: 's1', topic: 'UP GK & History', done: false },
-          { id: 's2', topic: 'Translation & Essay', done: false },
-          { id: 's3', topic: '50M Computer Typing', done: false }
-        ],
-        'UPSI': [{ id: 's6', topic: 'Mool Vidhi & Constitution', done: false }],
-        'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }]
-      },
-      timetable: [
-        { id: 't1', slot: '06:30 – 08:30', task: 'Grammar Rules & Vocab Revision', done: false },
-        { id: 't2', slot: '09:30 – 11:30', task: 'SSC CGL Mains English PYQ Mock (+3 / -1)', done: false }
-      ],
-      mainsDraft: '',
-      typingText: '',
-      vaultDocs: []
-    };
-
-    let profileId = 'student_1';
-    let isAdmin = false;
-    let activeTab = 'pyq';
-    let yearFilter = 'ALL';
-    let answers = {};
-    let submitted = false;
-    let pendingDoc = null;
-
-    const uKey = () => 'prepnova_plain_' + profileId;
-    function loadUser() {
-      try {
-        const raw = localStorage.getItem(uKey());
-        return raw ? Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_USER)), JSON.parse(raw)) : JSON.parse(JSON.stringify(DEFAULT_USER));
-      } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_USER)); }
+  QUESTIONS.forEach((item, idx) => {
+    if (item.clozeStart) {
+      const pDiv = document.createElement("div");
+      pDiv.className = "passage";
+      pDiv.innerHTML = `<div class="passage-title">Cloze Test Passage (Questions 11–15)</div>${CLOZE_PASSAGE}`;
+      root.appendChild(pDiv);
     }
-    let user = loadUser();
-    function saveUser() { try { localStorage.setItem(uKey(), JSON.stringify(user)); } catch (e) {} }
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => el.style.display = 'none', 2800);
+    const picked = state[idx].picked;
+    const isAnswered = picked !== null;
+    if (isAnswered) {
+      attempted++;
+      score += (picked === item.ans) ? 3 : -1;
     }
 
-    function switchProfile() {
-      const val = (document.getElementById('profileInput').value || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-      profileId = val || 'student_1';
-      user = loadUser();
-      answers = {}; submitted = false;
-      document.getElementById('activeProfile').textContent = profileId;
-      document.getElementById('examSelect').value = user.exam;
-      toast('Profile: ' + profileId);
-      render();
-    }
-
-    function toggleLang() { user.lang = user.lang === 'EN' ? 'HI' : 'EN'; saveUser(); render(); }
-    function toggleAdmin() {
-      isAdmin = !isAdmin;
-      document.getElementById('adminBtn').textContent = isAdmin ? 'Admin ON' : 'Admin OFF';
-      render();
-    }
-
-    document.getElementById('examSelect').addEventListener('change', (e) => {
-      user.exam = e.target.value;
-      yearFilter = 'ALL'; answers = {}; submitted = false;
-      saveUser(); render();
-    });
-
-    function renderNav() {
-      document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) =>
-        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}</button>`
-      ).join('');
-    }
-
-    function scanSensitive(text) {
-      const flags = [];
-      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email address');
-      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Phone/numeric ID');
-      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Sensitive keyword');
-      return flags;
-    }
-
-    function render() {
-      renderNav();
-      const hi = user.lang === 'HI';
-      const meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
-      document.getElementById('lblProfile').textContent = hi ? 'प्रोफ़ाइल' : 'Profile';
-      document.getElementById('lblTarget').textContent = hi ? 'सक्रिय लक्ष्य' : 'Active Target';
-      document.getElementById('lblMarking').textContent = hi ? 'मार्किंग स्कीम' : 'Marking Scheme';
-      document.getElementById('lblAlerts').textContent = hi ? 'लाइव अलर्ट' : 'Live Alerts';
-      document.getElementById('lblBooks').textContent = hi ? 'किताबें' : 'Books Ready';
-      document.getElementById('langBtn').textContent = hi ? 'HI (EN)' : 'EN (HI)';
-      document.getElementById('heroExam').textContent = meta.label;
-      document.getElementById('heroMarking').textContent = meta.marking;
-      const alerts = NOTIFS.filter(n => isAdmin || n.exam === user.exam);
-      const books = BOOKS.filter(b => isAdmin || b.exam === user.exam);
-      document.getElementById('kpiAlerts').textContent = alerts.length;
-      document.getElementById('kpiBooks').textContent = books.length;
-
-      const v = document.getElementById('view');
-
-      if (activeTab === 'pyq') {
-        const examPool = PYQS.filter(q => isAdmin || q.exam === user.exam);
-        const pool = examPool.filter(q => yearFilter === 'ALL' || q.year === yearFilter);
-        let correct = 0, wrong = 0;
-        pool.forEach(q => {
-          if (answers[q.id] === undefined) return;
-          if (answers[q.id] === q.ans) correct++; else wrong++;
-        });
-        const marks = (correct * meta.pos - wrong * meta.neg).toFixed(1);
-        const years = ['ALL', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017'];
-
-        v.innerHTML = `<div class="card">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-            <strong>${meta.label} PYQ Bank &amp; Test Arena (${pool.length} Qs)</strong>
-            <span class="pill">Marking: ${meta.marking}</span>
-          </div>
-          <div class="toolbar">
-            ${years.map(yr => `<button class="btn ${yearFilter === yr ? 'btn-red' : 'btn-light'}" onclick="yearFilter='${yr}';render();">${yr}</button>`).join('')}
-          </div>
-          ${pool.map((q, i) => `<div style="border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:10px">
-            <span class="pill">${q.exam} • ${q.year} • ${q.tag}</span>
-            <p style="font-weight:700;margin:8px 0">${i+1}. ${q.q}</p>
-            ${q.opts.map((o, oi) => {
-              let cls = 'opt';
-              if (submitted) {
-                if (oi === q.ans) cls += ' right';
-                else if (answers[q.id] === oi) cls += ' wrong';
-              } else if (answers[q.id] === oi) cls += ' sel';
-              return `<button class="${cls}" onclick="pick('${q.id}',${oi})">${o}</button>`;
-            }).join('')}
-            ${submitted ? `<div class="exp"><strong>Explanation:</strong> ${q.exp}</div>` : ''}
-          </div>`).join('') || '<p>No questions for this filter yet. Switch year to ALL.</p>'}
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
-            <button class="btn btn-red" onclick="submitted=true;render()">Submit Attempt</button>
-            <button class="btn btn-light" onclick="answers={};submitted=false;render()">Reset</button>
-            ${submitted ? `<strong>Score: ${marks} (${correct} right, ${wrong} wrong)</strong>` : ''}
-          </div>
-        </div>`;
-      } else if (activeTab === 'books') {
-        v.innerHTML = `<div class="grid">${books.map(b => `
-          <div class="card">
-            <span class="pill">${b.exam}</span>
-            <h3 style="margin:8px 0 6px">${b.title}</h3>
-            <pre>${b.content}</pre>
-          </div>`).join('')}</div>`;
-      } else if (activeTab === 'alerts') {
-        v.innerHTML = `<div class="grid">${alerts.map(n => `
-          <div class="card">
-            <span class="pill">${n.exam} • ${n.type}</span>
-            <h3 style="margin:8px 0 6px">${n.title}</h3>
-            <p style="font-size:13px;color:#52525b;margin:0 0 10px">${n.summary}</p>
-            <div style="font-size:12px;display:flex;justify-content:space-between">
-              <span>Last Date: <strong>${n.lastDate}</strong></span>
-              <a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a>
-            </div>
-          </div>`).join('')}</div>`;
-      } else if (activeTab === 'syllabus') {
-        const list = user.syllabus[user.exam] || [];
-        const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
-        v.innerHTML = `<div class="card">
-          <div style="display:flex;justify-content:space-between"><strong>${meta.label} Syllabus</strong><strong style="color:#e11d2e">${pct}%</strong></div>
-          <div class="bar"><div style="width:${pct}%"></div></div>
-          <div class="toolbar">
-            <input type="text" id="newTopic" placeholder="Add new topic..." style="flex:1;min-width:200px" />
-            <button class="btn btn-red" onclick="addTopic()">+ Add</button>
-          </div>
-          ${list.map(s => `<label class="row" style="cursor:pointer">
-            <span class="${s.done ? 'done' : ''}">${s.topic}</span>
-            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${s.id}')" />
-          </label>`).join('')}
-        </div>`;
-      } else if (activeTab === 'plan') {
-        const pending = (user.syllabus[user.exam] || []).filter(s => !s.done);
-        v.innerHTML = `<div class="grid">
-          <div class="card"><h3>Daily Timetable</h3>
-            <div class="toolbar">
-              <input type="text" id="newSlot" placeholder="18:00 – 19:30" style="width:125px" />
-              <input type="text" id="newTask" placeholder="Task..." style="flex:1" />
-              <button class="btn btn-red" onclick="addSlot()">+ Add</button>
-            </div>
-            ${user.timetable.map(t => `<label class="row" style="cursor:pointer">
-              <span class="${t.done ? 'done' : ''}">${t.task}</span>
-              <span class="mono" style="font-size:12px">${t.slot} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${t.id}')" /></span>
-            </label>`).join('')}
-          </div>
-          <div class="card"><h3>Auto Daily Plan</h3>
-            ${pending.length ? pending.map((p, i) => `<div class="row">${i+1}. Focus on "${p.topic}" + 20 PYQs</div>`).join('') : '<p>All topics done — run a full mock!</p>'}
-          </div>
-        </div>`;
-      } else if (activeTab === 'mains') {
-        const mw = user.mainsDraft.trim() ? user.mainsDraft.trim().split(/\s+/).length : 0;
-        const tw = user.typingText.trim() ? user.typingText.trim().split(/\s+/).length : 0;
-        v.innerHTML = `<div class="grid">
-          <div class="card"><h3>Mains Answer Writing (Words: ${mw})</h3>
-            <textarea rows="6" placeholder="Translation / Precis / Essay..." oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea>
-          </div>
-          <div class="card"><h3>Typing Practice (Words: ${tw})</h3>
-            <textarea rows="6" class="mono" placeholder="Type practice passage..." oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea>
-          </div>
-        </div>`;
-      } else if (activeTab === 'vault') {
-        v.innerHTML = `<div class="card">
-          <h3>Docs Registry &amp; Privacy Scanner</h3>
-          <div class="grid" style="margin-bottom:10px">
-            <input type="text" id="dName" placeholder="Document title" />
-            <input type="text" id="dNote" placeholder="Short note (avoid personal IDs)" />
-          </div>
-          <button class="btn btn-red" onclick="tryAddDoc()">Register Doc</button>
-          ${pendingDoc ? `<div class="warn"><strong>Privacy Warning:</strong> possible sensitive info (${pendingDoc.flags.join(', ')}).<br/><br/>
-            <button class="btn btn-red" onclick="confirmDoc()">Confirm Save</button>
-            <button class="btn btn-light" onclick="pendingDoc=null;render()">Cancel</button>
-          </div>` : ''}
-          <div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono" style="font-size:11px">${d.id}</span></div>`).join('')}</div>
-        </div>`;
-      } else if (activeTab === 'backup') {
-        v.innerHTML = `<div class="card">
-          <h3>JSON Backup &amp; Restore (${profileId})</h3>
-          <div style="display:flex;gap:8px;margin-bottom:10px">
-            <button class="btn btn-dark" onclick="exportJson()">Export JSON</button>
-            <button class="btn btn-red" onclick="restoreJson()">Restore JSON</button>
-          </div>
-          <textarea id="bJson" rows="8" class="mono" placeholder="Backup JSON appears here..."></textarea>
-        </div>`;
+    const card = document.createElement("div");
+    card.className = "qcard";
+    card.innerHTML = `
+      <div class="qmeta">Q${idx + 1} • ${item.tag}</div>
+      <div class="qtext">${item.q}</div>
+      <div class="opts"></div>
+      <div class="fb ${isAnswered ? (picked === item.ans ? "ok" : "bad") : ""}">
+        ${isAnswered ? `<strong>${picked === item.ans ? "Sahi (+3)" : "Galat (-1)"}:</strong> ${item.exp}` : ""}
+      </div>
+    `;
+    const optsEl = card.querySelector(".opts");
+    item.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.textContent = optText;
+      if (isAnswered) {
+        btn.disabled = true;
+        if (oIdx === item.ans) btn.classList.add("correct");
+        else if (oIdx === picked) btn.classList.add("wrong");
       }
-    }
+      btn.onclick = () => {
+        state[idx].picked = oIdx;
+        render();
+      };
+      optsEl.appendChild(btn);
+    });
+    root.appendChild(card);
+  });
 
-    function addTopic() {
-      const inp = document.getElementById('newTopic');
-      const val = (inp.value || '').trim();
-      if (!val) return;
-      user.syllabus[user.exam].push({ id: 's_' + Date.now(), topic: val, done: false });
-      saveUser(); render();
-    }
-    function addSlot() {
-      const slot = (document.getElementById('newSlot').value || '18:00 – 19:30').trim();
-      const task = (document.getElementById('newTask').value || '').trim();
-      if (!task) return;
-      user.timetable.push({ id: 't_' + Date.now(), slot, task, done: false });
-      saveUser(); render();
-    }
-    function toggleSyl(id) {
-      user.syllabus[user.exam] = user.syllabus[user.exam].map(s => s.id === id ? { ...s, done: !s.done } : s);
-      saveUser(); render();
-    }
-    function toggleTime(id) {
-      user.timetable = user.timetable.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      saveUser(); render();
-    }
-    function pick(qid, oi) { if (!submitted) { answers[qid] = oi; render(); } }
-    function tryAddDoc() {
-      const name = document.getElementById('dName').value.trim();
-      const note = document.getElementById('dNote').value.trim();
-      if (!name) return;
-      const flags = scanSensitive(name + ' ' + note);
-      const doc = { id: 'doc_' + Date.now(), name, note, exam: user.exam };
-      if (flags.length) { pendingDoc = { doc, flags }; render(); }
-      else { user.vaultDocs.unshift(doc); saveUser(); toast('Doc saved.'); render(); }
-    }
-    function confirmDoc() {
-      if (pendingDoc) { user.vaultDocs.unshift(pendingDoc.doc); pendingDoc = null; saveUser(); toast('Doc saved.'); render(); }
-    }
-    function exportJson() {
-      document.getElementById('bJson').value = JSON.stringify({ profileId, data: user }, null, 2);
-      toast('Exported JSON.');
-    }
-    function restoreJson() {
-      try {
-        const parsed = JSON.parse(document.getElementById('bJson').value);
-        if (parsed && parsed.data) { user = Object.assign({}, DEFAULT_USER, parsed.data); saveUser(); toast('Restored!'); render(); }
-      } catch (e) { toast('Invalid JSON.'); }
-    }
-    render();
-  </script>
+  document.getElementById("scorePill").textContent = `Score: ${score} / ${QUESTIONS.length * 3}`;
+  document.getElementById("accPill").textContent = `Attempted: ${attempted}/${QUESTIONS.length}`;
+}
+
+function resetTest() {
+  state = QUESTIONS.map(() => ({ picked: null }));
+  render();
+}
+render();
+</script>
 </body>
 </html>
