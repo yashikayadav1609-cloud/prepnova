@@ -155,6 +155,7 @@
             <option value="JEE">JEE (+4 / -1)</option>
           </select>
           <button class="btn btn-dark" id="langBtn" onclick="toggleLang()">EN / HI</button>
+          <button class="btn btn-dark" onclick="syncUpdatesJson()">Sync updates.json</button>
           <button class="btn btn-dark" onclick="openLogin()">Switch / Logout</button>
         </div>
       </div>
@@ -233,11 +234,11 @@
     ];
 
     const DEFAULT_BOOKS = [
-      { id: 'b_pv', exam: 'SSC CGL Mains', category: 'Phrasal Verbs', title: '200 Most Repeated Phrasal Verbs (Core)', content: '1. Account for - Explain reason\n2. Add up - Make sense\n3. Call off - Cancel\n4. Carry out - Fulfill\n5. Come across - Meet by chance\n6. Cope with - Manage\n7. Get over - Recover\n8. Look into - Investigate\n9. Put off - Postpone\n10. Turn down - Reject' },
-      { id: 'b_fp', exam: 'SSC CGL Mains', category: 'Fixed Prepositions', title: 'Top 250 Fixed Prepositions (Core)', content: 'AT: Adept, Good, Laugh, Look, Stare\nFROM: Abstain, Prevent, Refrain, Stop\nOF: Afraid, Aware, Deprive, Fond, Guilty\nTO: Addicted, Accustomed, Prefer, Senior\nWITH: Comply, Deal, Satisfied, Teeming' },
-      { id: 'b_sp', exam: 'SSC CGL Mains', category: 'Spellings', title: 'Top 400 Spellings (Core)', content: 'Accommodate | Bureaucracy | Connoisseur | Embarrassment | Millennium | Questionnaire | Surveillance' },
-      { id: 'b_id', exam: 'SSC CGL Mains', category: 'Idioms', title: 'Top 450 Idioms (Core)', content: 'Bite the bullet - Face bravely\nBreak the ice - Start talk\nBurn midnight oil - Study late\nPiece of cake - Easy task' },
-      { id: 'b_ows', exam: 'SSC CGL Mains', category: 'OWS', title: 'Top 550 OWS (Core)', content: 'Altruist - Selfless helper\nEphemeral - Short-lived\nOmniscient - All-knowing\nPanacea - Cure-all' },
+      { id: 'b_pv', exam: 'SSC CGL Mains', category: 'Phrasal Verbs', title: '200 Most Repeated Phrasal Verbs (Inspector Baba)', content: '1. Account for - Explain reason\n2. Add up - Make sense\n3. Call off - Cancel\n4. Carry out - Fulfill\n5. Come across - Meet by chance\n6. Cope with - Manage\n7. Get over - Recover\n8. Look into - Investigate\n9. Put off - Postpone\n10. Turn down - Reject' },
+      { id: 'b_fp', exam: 'SSC CGL Mains', category: 'Fixed Prepositions', title: 'Top 250 Fixed Prepositions (Inspector Baba)', content: 'AT: Adept, Good, Laugh, Look, Stare\nFROM: Abstain, Prevent, Refrain, Stop\nOF: Afraid, Aware, Deprive, Fond, Guilty\nTO: Addicted, Accustomed, Prefer, Senior\nWITH: Comply, Deal, Satisfied, Teeming' },
+      { id: 'b_sp', exam: 'SSC CGL Mains', category: 'Spellings', title: 'Top 400 Spellings (Inspector Baba)', content: 'Accommodate | Bureaucracy | Connoisseur | Embarrassment | Millennium | Questionnaire | Surveillance' },
+      { id: 'b_id', exam: 'SSC CGL Mains', category: 'Idioms', title: 'Top 450 Idioms (Inspector Baba)', content: 'Bite the bullet - Face bravely\nBreak the ice - Start talk\nBurn midnight oil - Study late\nPiece of cake - Easy task' },
+      { id: 'b_ows', exam: 'SSC CGL Mains', category: 'OWS', title: 'Top 550 OWS (Inspector Baba)', content: 'Altruist - Selfless helper\nEphemeral - Short-lived\nOmniscient - All-knowing\nPanacea - Cure-all' },
       { id: 'b_sc', exam: 'SSC CGL Mains', category: 'Science', title: 'JM Express Science - Quick Revision', content: 'CELL: Ribosome (protein) | Mitochondria (ATP) | Lysosome (suicide bag)\nVITAMINS: A (Night blindness) | B1 (Beri-beri) | B3 (Pellagra) | C (Scurvy) | D (Rickets)\nPHYSICS: F=ma | Convex (Hypermetropia) | Concave (Myopia)' },
       { id: 'b_ca', exam: 'SSC CGL Mains', category: 'Current Affairs', title: 'UP-Prelims-26 Current Revision', content: 'UNESCO: Sarnath (45th site, Jul 2026)\nRAMSAR: 103 sites (Nov 2026)\nUP BUDGET 2026-27: Rs 9,12,696.35 crore' }
     ];
@@ -310,4 +311,171 @@
     function handleLogin() {
       const rawName = (document.getElementById('loginName').value || '').trim();
       const pin = (document.getElementById('loginPin').value || '').trim();
-      if (!rawName || pin.length < 4) { toast('Enter name and 4-digit PIN
+      if (!rawName || pin.length < 4) { toast('Enter name and 4-digit PIN'); return; }
+      const id = rawName.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      if (id === ADMIN_NAME) {
+        if (pin !== ADMIN_PIN) { toast('Wrong Admin PIN'); return; }
+        isAdmin = true;
+      } else {
+        const reg = getRegistry();
+        if (reg[id] && reg[id].pin !== pin) { toast('Wrong PIN'); return; }
+        if (!reg[id]) { reg[id] = { name: rawName, pin, created: new Date().toLocaleDateString() }; saveRegistry(reg); }
+        isAdmin = false;
+      }
+      profileId = id; displayName = rawName;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ profileId, displayName, isAdmin }));
+      user = loadUser(); activeTab = 'books';
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('activeProfile').textContent = displayName;
+      document.getElementById('adminTag').classList.toggle('hidden', !isAdmin);
+      document.getElementById('examSelect').value = user.exam;
+      toast('Welcome, ' + displayName); render();
+    }
+
+    async function syncUpdatesJson() {
+      try {
+        const res = await fetch('./updates.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) { toast('updates.json not found'); return; }
+        const data = await res.json();
+        const s = getShared();
+        const bookKeys = new Set([...DEFAULT_BOOKS, ...s.books].map(b => `${(b.title \vert{}\vert{} '').toLowerCase()}\vert{}${b.exam || ''}`));
+        const pyqKeys = new Set([...DEFAULT_PYQS, ...s.pyqs].map(q => `${(q.q \vert{}\vert{} '').toLowerCase()}\vert{}${q.exam || ''}`));
+        let bAdd = 0, qAdd = 0;
+        if (Array.isArray(data.books)) {
+          data.books.forEach((b, i) => {
+            if (!b || !b.title) return;
+            const exam = b.exam || 'SSC CGL Mains';
+            const k = `${String(b.title).toLowerCase()}\vert{}${exam}`;
+            if (!bookKeys.has(k)) { bookKeys.add(k); s.books.push({ id: 'ub_' + i + '_' + Date.now(), exam, ...b }); bAdd++; }
+          });
+        }
+        if (Array.isArray(data.pyqs)) {
+          data.pyqs.forEach((q, i) => {
+            if (!q || !q.q || !Array.isArray(q.opts)) return;
+            const exam = q.exam || 'SSC CGL Mains';
+            const k = `${String(q.q).toLowerCase()}\vert{}${exam}`;
+            if (!pyqKeys.has(k)) { pyqKeys.add(k); s.pyqs.push({ id: 'uq_' + i + '_' + Date.now(), exam, year: '2026', subject: 'Vocab', tag: 'Feed', ...q }); qAdd++; }
+          });
+        }
+        saveShared(s);
+        toast(`Synced updates.json (+${bAdd} books, +${qAdd} PYQs)`);
+        render();
+      } catch (e) { toast('Could not sync updates.json'); }
+    }
+
+    function applyTabTheme() {
+      const t = TAB_THEMES[activeTab] || TAB_THEMES.books;
+      const r = document.documentElement.style;
+      r.setProperty('--tab-bg', t.bg); r.setProperty('--tab-accent', t.accent); r.setProperty('--tab-accent-2', t.accent2);
+      r.setProperty('--tab-pill-bg', t.pillBg); r.setProperty('--tab-pill-border', t.pillBorder); r.setProperty('--tab-pill-text', t.pillText);
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block';
+      clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+    function toggleLang() { user.lang = user.lang === 'EN' ? 'HI' : 'EN'; saveUser(); render(); }
+    document.getElementById('examSelect').addEventListener('change', (e) => { user.exam = e.target.value; bookCat = 'ALL'; subjectFilter = 'ALL'; saveUser(); render(); });
+
+    function renderNav() {
+      const tabs = isAdmin ? [...BASE_TABS, ['admin', 'Yash Admin', 'एडमिन पैनल']] : BASE_TABS;
+      const cnt = (user.bookmarks || []).length + (user.mistakes || []).length;
+      document.getElementById('navTabs').innerHTML = tabs.map(([id, en, hi]) =>
+        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${escapeHtml(user.lang === 'HI' ? hi : en)}${id === 'revision' ? ` (${cnt})` : ''}</button>`
+      ).join('');
+    }
+
+    function formatNotesHtml(content) {
+      const lines = String(content || '').split('\n').map(l => l.trim()).filter(Boolean).flatMap(l => l.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean));
+      return `<div class="note-list">${lines.map(line => {
+        const idx = line.indexOf(':');
+        return idx > 0 && idx < 34
+          ? `<div class="note-line"><span class="note-key">${escapeHtml(line.slice(0, idx + 1))}</span>${escapeHtml(line.slice(idx + 1).trim())}</div>`
+          : `<div class="note-line">${escapeHtml(line)}</div>`;
+      }).join('')}</div>`;
+    }
+
+    function toggleBookmark(qid) {
+      user.bookmarks = user.bookmarks || [];
+      user.bookmarks = user.bookmarks.includes(qid) ? user.bookmarks.filter(x => x !== qid) : [...user.bookmarks, qid];
+      saveUser(); toast('Updated bookmarks'); render();
+    }
+    function pickOption(qid, oi) {
+      const q = allPyqs().find(x => x.id === qid); if (!q) return;
+      user.answers = user.answers || {}; user.mistakes = user.mistakes || [];
+      user.answers[q.id] = oi;
+      if (oi !== q.ans) { if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id); toast('Added to Mistakes'); }
+      else { user.mistakes = user.mistakes.filter(x => x !== q.id); toast('Correct!'); }
+      saveUser(); render();
+    }
+    function clearMistake(qid) { user.mistakes = (user.mistakes || []).filter(x => x !== qid); saveUser(); render(); }
+    function updateTypingCount(val) { user.typingText = val; saveUser(); const el = document.getElementById('typingWordCount'); if (el) el.textContent = val.trim().split(/\s+/).filter(Boolean).length + ' words'; }
+
+    function renderQuestionCard(q, idx, showRemove) {
+      const picked = (user.answers || {})[q.id], hasPicked = picked !== undefined;
+      const isBm = (user.bookmarks || []).includes(q.id), isMk = (user.mistakes || []).includes(q.id);
+      return `<div class="card">
+        <div class="qhead">
+          <div><span class="pill">${escapeHtml(q.subject)} •${escapeHtml(q.year)} • ${escapeHtml(q.tag)}</span>${isMk ? ' <span class="pill">Mistake</span>' : ''}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-bm ${isBm ? 'active' : ''}" onclick="toggleBookmark('${escapeHtml(q.id)}')">${isBm ? '★ Bookmarked' : '☆ Bookmark'}</button>
+            ${showRemove && isMk ? `<button class="btn btn-light" onclick="clearMistake('${escapeHtml(q.id)}')">Revised</button>` : ''}
+          </div>
+        </div>
+        <p style="font-weight:700;margin:10px 0 6px;font-size:15.5px">${idx + 1}. ${escapeHtml(q.q)}</p>${q.opts.map((o, oi) => `<button class="opt ${hasPicked ? (oi === q.ans ? 'right' : (oi === picked ? 'wrong' : '')) : ''}" onclick="pickOption('${escapeHtml(q.id)}',${oi})">${escapeHtml(o)}</button>`).join('')}
+        ${hasPicked ? `<div class="exp"><strong>${picked === q.ans ? '✓ Correct' : '✕ Wrong'} — Answer:</strong> ${escapeHtml(q.opts[q.ans])}<br/><strong>Explanation:</strong> ${escapeHtml(q.exp)}</div>` : ''}
+      </div>`;
+    }
+
+    function render() {
+      applyTabTheme(); renderNav();
+      const hi = user.lang === 'HI', meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
+      document.getElementById('heroExam').textContent = meta.label;
+      document.getElementById('heroMarking').textContent = meta.marking;
+      const books = allBooks().filter(b => isAdmin || b.exam === user.exam || b.exam === 'ALL');
+      const alerts = allNotifs().filter(n => isAdmin || n.exam === user.exam || n.exam === 'ALL');
+      document.getElementById('kpiAlerts').textContent = alerts.length;
+      document.getElementById('kpiBooks').textContent = books.length;
+      const v = document.getElementById('view');
+
+      if (activeTab === 'books') {
+        const cats = ['ALL', ...Array.from(new Set(books.map(b => b.category || 'Notes')))];
+        if (!cats.includes(bookCat)) bookCat = 'ALL';
+        const filtered = books.filter(b => bookCat === 'ALL' || (b.category || 'Notes') === bookCat);
+        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-accent' : 'btn-light'}" onclick="bookCat='${escapeHtml(c)}';render();">${escapeHtml(c)}</button>`).join('')}</div>
+          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${escapeHtml(b.category || b.exam)}</span><h3 style="margin:10px 0 6px;font-size:18px">${escapeHtml(b.title)}</h3>${formatNotesHtml(b.content)}</div>`).join('')}</div>`;
+      } else if (activeTab === 'pyq') {
+        const pool = allPyqs().filter(q => isAdmin || q.exam === user.exam);
+        const subs = ['ALL', ...Array.from(new Set(pool.map(q => q.subject)))];
+        if (!subs.includes(subjectFilter)) subjectFilter = 'ALL';
+        const filtered = pool.filter(q => subjectFilter === 'ALL' || q.subject === subjectFilter);
+        let att = 0, cor = 0, wrg = 0, sc = 0;
+        filtered.forEach(q => { const p = (user.answers || {})[q.id]; if (p !== undefined) { att++; if (p === q.ans) { cor++; sc += meta.pos; } else { wrg++; sc -= meta.neg; } } });
+        v.innerHTML = `<div class="score-strip">
+          <div class="score-box"><small>Score</small><strong>${Number(sc.toFixed(2))}</strong></div>
+          <div class="score-box"><small>Attempted</small><strong>${att}/${filtered.length}</strong></div>
+          <div class="score-box"><small>Correct/Wrong</small><strong>${cor}/${wrg}</strong></div>
+          <div class="score-box"><small>Accuracy</small><strong>${att ? Math.round((cor / att) * 100) : 0}%</strong></div>
+        </div>
+        <div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-accent' : 'btn-light'}" onclick="subjectFilter='${escapeHtml(s)}';render();">${escapeHtml(s)}</button>`).join('')}</div>
+        ${filtered.map((q, i) => renderQuestionCard(q, i, false)).join('')}`;
+      } else if (activeTab === 'revision') {
+        const bm = user.bookmarks || [], mk = user.mistakes || [];
+        const ids = revFilter === 'BOOKMARKS' ? bm : revFilter === 'MISTAKES' ? mk : Array.from(new Set([...bm, ...mk]));
+        const items = allPyqs().filter(q => ids.includes(q.id));
+        v.innerHTML = `<div class="toolbar">
+          <button class="btn ${revFilter === 'ALL' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='ALL';render()">All (${ids.length})</button>
+          <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bm.length})</button>
+          <button class="btn ${revFilter === 'MISTAKES' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mk.length})</button>
+        </div>${items.map((q, i) => renderQuestionCard(q, i, true)).join('') || '<div class="card">No saved items yet.</div>'}`;
+      } else if (activeTab === 'alerts') {
+        v.innerHTML = `<div class="grid">${alerts.map(n => `<div class="card"><span class="pill">${escapeHtml(n.exam)}</span><h3 style="margin:10px 0 6px">${escapeHtml(n.title)}</h3><p>${escapeHtml(n.summary)}</p><a href="${escapeHtml(n.link)}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
+      } else if (activeTab === 'syllabus') {
+        const list = user.syllabus[user.exam] || [];
+        const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
+        v.innerHTML = `<div class="card"><strong>${escapeHtml(meta.label)} (${pct}%)</strong><div class="bar"><div style="width:${pct}\%"></div></div>${list.map(s => `<label class="row"><span class="${s.done ? 'done' : ''}">${escapeHtml(s.topic)}</span><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${escapeHtml(s.id)}')" /></label>`).join('')}</div>`;
+      } else if (activeTab === 'plan') {
+        v.innerHTML = `<div class="card"><h3>Daily Timetable</h3>${user.timetable.map(t => `<label class="row"><span class="${t.done ? 'done' : ''}">${escapeHtml(t.task)}</span><span class="mono">${escapeHtml(t.slot)} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${escapeHtml(t.id)}')" /></span></label>`).join('')}</div>`;
+      } else if (activeTab === 'mains') {
+        const words = (user.typingText || '').trim().split(/\s+/).filter(Boolean).length;
+        v.innerHTML = `<div class="grid">
+          <div class="card"><h3>Mains Draft</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${escapeHtml(user.mainsDraft
