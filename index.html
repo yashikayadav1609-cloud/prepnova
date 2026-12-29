@@ -1,0 +1,787 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Bell,
+  BookOpen,
+  CalendarClock,
+  CloudUpload,
+  ExternalLink,
+  Eye,
+  FileCheck2,
+  Keyboard,
+  Link2,
+  ListChecks,
+  LogIn,
+  PenTool,
+  Plus,
+  RefreshCw,
+  Shield,
+  UserPlus,
+  X
+} from 'lucide-react';
+
+const CORE_CONTENT_KEY = 'prepnova_core_content_v1';
+const ADMIN_PASSCODE = 'YASH2026';
+
+const EXAM_CONFIGS = {
+  'AHC RO': { label: 'AHC RO/ARO', markingLabel: '+1 / 0', hasMains: true, hasTyping: true },
+  'SSC CGL Mains': { label: 'SSC CGL Mains', markingLabel: '+3 / -1', hasMains: false, hasTyping: false },
+  'UPSI': { label: 'UPSI', markingLabel: '+2.5 / 0', hasMains: false, hasTyping: false },
+  'JEE': { label: 'JEE Main', markingLabel: '+4 / -1', hasMains: false, hasTyping: false }
+};
+
+const INITIAL_DOCS = [
+  {
+    id: 'doc-1',
+    title: 'AHC_RO_2023_Official_PYQ_Solved.pdf',
+    category: 'AHC RO PYQ',
+    date: 'Dec 28, 2026',
+    size: '2.4 MB',
+    status: 'Verified Safe',
+    preview:
+      'Allahabad High Court Review Officer 2023 Summary:\n• High-weightage: UP Special (18 Qs), Modern History (22 Qs), Polity (16 Qs), Computer (20 Qs), English (25 Qs).\n• Typing Part-II: 500-word passage in 20 minutes.'
+  },
+  {
+    id: 'doc-2',
+    title: 'SSC_CGL_Mains_Quant_Formulas.txt',
+    category: 'SSC CGL Mains',
+    date: 'Dec 27, 2026',
+    size: '148 KB',
+    status: 'Verified Safe',
+    preview:
+      'Algebra & Geometry:\n1. x + 1/x = k ⇒ x² + 1/x² = k² - 2\n2. Mode = 3(Median) - 2(Mean)\n3. Intersecting chords: AP × PB = CP × PD.'
+  }
+];
+
+const DEFAULT_NOTIFICATIONS = [
+  {
+    id: 'notif-1',
+    exam: 'AHC RO',
+    type: 'Exam Alert',
+    title: 'AHC RO/ARO 2026 Notification & Typing Pattern Update',
+    date: 'Dec 29, 2026',
+    lastDate: 'Upcoming',
+    link: 'https://www.allahabadhighcourt.in/',
+    summary: '500-word English computer typing (50 Marks, 20 Mins) along with Translation, Precis, Essay & Comprehension.'
+  },
+  {
+    id: 'notif-2',
+    exam: 'SSC CGL Mains',
+    type: 'New Vacancy',
+    title: 'SSC CGL Tier-II 2026 Exam Schedule & Admit Card Notice',
+    date: 'Dec 28, 2026',
+    lastDate: 'Jan 15, 2027',
+    link: 'https://ssc.gov.in/',
+    summary: 'Section-I (+3/-1) Quant & Reasoning, Section-II English & GA, plus Qualifying Computer Knowledge (20 Qs).'
+  },
+  {
+    id: 'notif-3',
+    exam: 'UPSI',
+    type: 'New Vacancy',
+    title: 'UP Police Sub-Inspector (SI) Recruitment Update',
+    date: 'Dec 27, 2026',
+    lastDate: 'Check Official Portal',
+    link: 'https://uppbpb.gov.in/',
+    summary: 'No negative marking (+2.5 / 0). Focus on Mool Vidhi (BNS/BNSS/BSA), Constitution & General Hindi.'
+  },
+  {
+    id: 'notif-4',
+    exam: 'JEE',
+    type: 'Exam Alert',
+    title: 'JEE Main 2027 Session-1 City Intimation & Syllabus Notice',
+    date: 'Dec 26, 2026',
+    lastDate: 'Session-1 Soon',
+    link: 'https://jeemain.nta.nic.in/',
+    summary: 'NTA Pattern (+4 / -1). Revise NCERT line-by-line for Chemistry and high-weightage Physics/Maths chapters.'
+  }
+];
+
+const DEFAULT_BOOKS = [
+  {
+    id: 'book-1',
+    exam: 'AHC RO',
+    subject: 'Translation & Drafting',
+    title: 'High Court Legal Glossary & Translation Guide',
+    author: 'PREPNOVA Editorial',
+    pages: 48,
+    content:
+      'Key Legal Terms (Hindi → English):\n\n1. याचिका — Petition\n2. सुनवाई — Hearing\n3. लंबित मुकदमा — Pending Case\n4. अधिसूचना — Notification\n5. न्यायपालिका — Judiciary\n6. संविधान का संरक्षक — Guardian of the Constitution\n7. मौलिक अधिकार — Fundamental Right\n8. निर्णय सुनाना — Pronounce Judgment\n\nRule: Institutions like "Court" take singular verb ("has") and singular pronoun ("its").'
+  },
+  {
+    id: 'book-2',
+    exam: 'UPSI',
+    subject: 'Mool Vidhi & Constitution',
+    title: 'Indian Constitution Quick Articles & BNS Digest',
+    author: 'PREPNOVA Editorial',
+    pages: 64,
+    content:
+      'Important Constitutional Articles:\n• Article 14: Equality before law\n• Article 19: Six freedoms\n• Article 21: Protection of life and personal liberty\n• Article 32: Right to Constitutional Remedies (Writs)\n• Article 44: Uniform Civil Code (DPSP)\n• Article 51A: Fundamental Duties (42nd Amendment)\n\nRTI Act 2005: Normal reply in 30 days; matters of life or liberty in 48 hours.'
+  },
+  {
+    id: 'book-3',
+    exam: 'SSC CGL Mains',
+    subject: 'Mathematical Abilities',
+    title: 'Tier-II Quant Formula & Shortcut Handbook',
+    author: 'PREPNOVA Editorial',
+    pages: 52,
+    content:
+      'Algebra & Statistics Shortcuts:\n• x + 1/x = k  ⇒  x² + 1/x² = k² - 2\n• x + 1/x = k  ⇒  x³ + 1/x³ = k³ - 3k\n• Mode = 3(Median) - 2(Mean)\n\nGeometry:\n• Intersecting chords: AP × PB = CP × PD\n• Tangent-Secant: PT² = PA × PB'
+  },
+  {
+    id: 'book-4',
+    exam: 'JEE',
+    subject: 'Physics & Chemistry',
+    title: 'JEE High-Yield Formula Capsule (Mechanics & Modern Physics)',
+    author: 'PREPNOVA Editorial',
+    pages: 75,
+    content:
+      'Modern Physics:\n• de Broglie wavelength of electron: λ ≈ 12.27 / √V Å\n• Einstein Photoelectric Eq: K_max = hν - φ₀\n\nCalculus:\n• King’s Property: ∫ₐᵇ f(x) dx = ∫ₐᵇ f(a + b - x) dx\n\nInorganic Chemistry:\n• Nitrogen has higher 1st Ionization Enthalpy than Oxygen due to stable half-filled 2p³ configuration.'
+  }
+];
+
+function loadCoreContent() {
+  try {
+    const raw = localStorage.getItem(CORE_CONTENT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        documents: parsed.documents || INITIAL_DOCS,
+        notifications: parsed.notifications || DEFAULT_NOTIFICATIONS,
+        books: parsed.books || DEFAULT_BOOKS,
+        autoFeedUrl: parsed.autoFeedUrl || ''
+      };
+    }
+  } catch (e) {}
+  return {
+    documents: INITIAL_DOCS,
+    notifications: DEFAULT_NOTIFICATIONS,
+    books: DEFAULT_BOOKS,
+    autoFeedUrl: ''
+  };
+}
+
+function saveCoreContent(data) {
+  try {
+    localStorage.setItem(CORE_CONTENT_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+export default function App() {
+  const [coreContent, setCoreContent] = useState(loadCoreContent);
+  const [activeExamKey, setActiveExamKey] = useState('AHC RO');
+  const [activeTab, setActiveTab] = useState('notifications');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [toast, setToast] = useState('');
+
+  // Notifications & Feed
+  const [notifFilter, setNotifFilter] = useState('ALL');
+  const [showAddNotifModal, setShowAddNotifModal] = useState(false);
+  const [newNotifForm, setNewNotifForm] = useState({
+    exam: 'AHC RO',
+    type: 'New Vacancy',
+    title: '',
+    lastDate: '',
+    link: '',
+    summary: ''
+  });
+  const [feedUrlInput, setFeedUrlInput] = useState(() => loadCoreContent().autoFeedUrl || '');
+  const [isSyncingFeed, setIsSyncingFeed] = useState(false);
+
+  // Books
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [bookSearch, setBookSearch] = useState('');
+  const [showAddBookModal, setShowAddBookModal] = useState(false);
+  const [newBookForm, setNewBookForm] = useState({
+    exam: 'AHC RO',
+    subject: '',
+    title: '',
+    author: '',
+    pages: 30,
+    content: ''
+  });
+
+  // Vault Docs
+  const [selectedDoc, setSelectedDoc] = useState(null);
+
+  const examConfig = EXAM_CONFIGS[activeExamKey] || EXAM_CONFIGS['AHC RO'];
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  };
+
+  const updateCoreContent = (updater) => {
+    setCoreContent((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      saveCoreContent(next);
+      return next;
+    });
+  };
+
+  const allNotifications = useMemo(() => {
+    const list = coreContent.notifications || DEFAULT_NOTIFICATIONS;
+    return isAdmin ? list : list.filter((n) => n.exam === activeExamKey || n.exam === 'ALL');
+  }, [coreContent.notifications, isAdmin, activeExamKey]);
+
+  const allBooks = useMemo(() => {
+    const list = coreContent.books || DEFAULT_BOOKS;
+    return isAdmin ? list : list.filter((b) => b.exam === activeExamKey || b.exam === 'ALL');
+  }, [coreContent.books, isAdmin, activeExamKey]);
+
+  const handleSyncAutoFeed = async () => {
+    const url = feedUrlInput.trim();
+    if (!url) {
+      showToast('Please enter a valid JSON feed URL.');
+      return;
+    }
+    setIsSyncingFeed(true);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Feed fetch failed');
+      const data = await res.json();
+      updateCoreContent((prev) => ({
+        ...prev,
+        autoFeedUrl: url,
+        notifications: Array.isArray(data.notifications) ? data.notifications : prev.notifications,
+        books: Array.isArray(data.books) ? data.books : prev.books
+      }));
+      showToast('Auto-update feed synced successfully!');
+    } catch (err) {
+      showToast('Could not fetch JSON feed. Check URL / CORS settings.');
+    } finally {
+      setIsSyncingFeed(false);
+    }
+  };
+
+  const handleAdminLogin = () => {
+    if (passcodeInput.trim() === ADMIN_PASSCODE) {
+      setIsAdmin(true);
+      setShowAdminModal(false);
+      setPasscodeInput('');
+      showToast('Admin mode enabled.');
+    } else {
+      showToast('Invalid passcode.');
+    }
+  };
+
+  const navModules = [
+    { id: 'notifications', label: 'Notifications & Alerts', icon: Bell },
+    { id: 'books', label: 'Books Library', icon: BookOpen },
+    { id: 'syllabus', label: 'Syllabus Tracker', icon: ListChecks },
+    { id: 'timetable', label: 'Timetable', icon: CalendarClock },
+    { id: 'pyq', label: 'PYQ Test Arena', icon: FileCheck2 },
+    ...(isAdmin || examConfig.hasMains ? [{ id: 'mains', label: 'Mains Lab', icon: PenTool }] : []),
+    ...(isAdmin || examConfig.hasTyping ? [{ id: 'typing', label: 'Typing Test', icon: Keyboard }] : []),
+    ...(isAdmin ? [{ id: 'vault', label: 'Upload Vault', icon: CloudUpload }] : [])
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 font-sans">
+      {/* HEADER */}
+      <header className="sticky top-0 z-30 bg-white border-b border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-emerald-700 text-white font-black flex items-center justify-center text-lg">
+            P
+          </div>
+          <div>
+            <h1 className="font-extrabold text-base tracking-tight leading-none">PREPNOVA</h1>
+            <p className="text-[11px] text-slate-500">Multi-Exam Study Platform</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={activeExamKey}
+            onChange={(e) => setActiveExamKey(e.target.value)}
+            className="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold"
+          >
+            {Object.keys(EXAM_CONFIGS).map((key) => (
+              <option key={key} value={key}>
+                {EXAM_CONFIGS[key].label} ({EXAM_CONFIGS[key].markingLabel})
+              </option>
+            ))}
+          </select>
+
+          {isAdmin ? (
+            <button
+              onClick={() => {
+                setIsAdmin(false);
+                showToast('Logged out from Admin mode.');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1"
+            >
+              <Shield className="w-3.5 h-3.5" /> Admin Active (Exit)
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowAdminModal(true)}
+              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1"
+            >
+              <LogIn className="w-3.5 h-3.5" /> Admin
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* NAVIGATION */}
+      <nav className="bg-white border-b border-stone-200 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        {navModules.map((mod) => {
+          const Icon = mod.icon;
+          const active = activeTab === mod.id;
+          return (
+            <button
+              key={mod.id}
+              onClick={() => setActiveTab(mod.id)}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+                active
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-stone-100'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {mod.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        {/* NOTIFICATIONS */}
+        {activeTab === 'notifications' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">Notifications &amp; Exam Alerts</h2>
+                <p className="text-sm text-slate-500">Latest vacancies, admit cards &amp; automated exam updates.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {['ALL', 'New Vacancy', 'Exam Alert'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => setNotifFilter(type)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                      notifFilter === type
+                        ? 'bg-emerald-700 text-white border-emerald-700'
+                        : 'bg-white text-slate-700 border-stone-300'
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
+                {isAdmin && (
+                  <button
+                    onClick={() => setShowAddNotifModal(true)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Alert
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {isAdmin && (
+              <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-sm space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                  <Link2 className="w-4 h-4" /> Automated Update Link (JSON Feed URL)
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={feedUrlInput}
+                    onChange={(e) => setFeedUrlInput(e.target.value)}
+                    placeholder="https://raw.githubusercontent.com/.../updates.json"
+                    className="flex-1 px-3 py-2 rounded-lg border border-stone-300 text-xs"
+                  />
+                  <button
+                    onClick={handleSyncAutoFeed}
+                    disabled={isSyncingFeed}
+                    className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingFeed ? 'animate-spin' : ''}`} />
+                    {isSyncingFeed ? 'Syncing...' : 'Sync Feed'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {allNotifications
+                .filter((n) => notifFilter === 'ALL' || n.type === notifFilter)
+                .map((n) => (
+                  <div
+                    key={n.id}
+                    className="p-5 rounded-xl bg-white border border-stone-200 shadow-sm flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                            n.type === 'New Vacancy'
+                              ? 'bg-red-50 text-red-700 border-red-200'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          }`}
+                        >
+                          {n.type} • {n.exam}
+                        </span>
+                        <span className="text-[11px] text-slate-400">{n.date}</span>
+                      </div>
+                      <h3 className="font-bold text-sm text-slate-900">{n.title}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">{n.summary}</p>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
+                      <span className="font-semibold text-slate-500">
+                        Last Date: <strong className="text-slate-800">{n.lastDate || 'TBA'}</strong>
+                      </span>
+                      {n.link && (
+                        <a
+                          href={n.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-700 font-bold flex items-center gap-1 hover:underline"
+                        >
+                          Official Link <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* BOOKS LIBRARY */}
+        {activeTab === 'books' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">Books Library</h2>
+                <p className="text-sm text-slate-500">Read curated notes, formula capsules &amp; study e-books right here.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={bookSearch}
+                  onChange={(e) => setBookSearch(e.target.value)}
+                  placeholder="Search books..."
+                  className="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs"
+                />
+                {isAdmin && (
+                  <button
+                    onClick={() => setShowAddBookModal(true)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Book
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {allBooks
+                .filter(
+                  (b) =>
+                    !bookSearch ||
+                    b.title.toLowerCase().includes(bookSearch.toLowerCase()) ||
+                    b.subject.toLowerCase().includes(bookSearch.toLowerCase())
+                )
+                .map((book) => (
+                  <div
+                    key={book.id}
+                    className="p-5 rounded-xl bg-white border border-stone-200 shadow-sm flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        {book.exam} • {book.subject}
+                      </span>
+                      <h3 className="font-bold text-base text-slate-900">{book.title}</h3>
+                      <p className="text-xs text-slate-500">
+                        By {book.author} • {book.pages} pages
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setSelectedBook(book)}
+                      className="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      <BookOpen className="w-4 h-4" /> Read Now
+                    </button>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* VAULT */}
+        {activeTab === 'vault' && isAdmin && (
+          <div className="p-5 rounded-xl bg-white border border-stone-200 shadow-sm space-y-3">
+            <h3 className="font-bold text-base">Uploaded Documents ({(coreContent.documents || []).length})</h3>
+            {(coreContent.documents || []).map((doc) => (
+              <div
+                key={doc.id}
+                className="p-3.5 rounded-lg bg-[#FAF9F6] border border-stone-200 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div>
+                  <p className="font-bold text-sm">{doc.title}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {doc.category} • {doc.date} • {doc.size} • {doc.status}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedDoc(doc)}
+                  className="px-3 py-1.5 rounded-lg border bg-white text-xs font-semibold flex items-center gap-1"
+                >
+                  <Eye className="w-3.5 h-3.5" /> Preview
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* PLACEHOLDER FOR OTHER TABS */}
+        {['syllabus', 'timetable', 'pyq', 'mains', 'typing'].includes(activeTab) && (
+          <div className="p-8 rounded-xl bg-white border border-stone-200 shadow-sm text-center space-y-2">
+            <h2 className="text-xl font-bold text-slate-900 capitalize">{activeTab} Module</h2>
+            <p className="text-sm text-slate-500">
+              Active exam: <strong>{examConfig.label}</strong> ({examConfig.markingLabel}). Ready to customize.
+            </p>
+          </div>
+        )}
+      </main>
+
+      {/* ADMIN LOGIN MODAL */}
+      {showAdminModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 space-y-4 shadow-xl">
+            <div className="flex justify-between items-center">
+              <h3 className="font-bold text-base">Admin Login</h3>
+              <button onClick={() => setShowAdminModal(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <input
+              type="password"
+              value={passcodeInput}
+              onChange={(e) => setPasscodeInput(e.target.value)}
+              placeholder="Enter Admin Passcode"
+              className="w-full p-2.5 rounded-lg border text-sm"
+            />
+            <button
+              onClick={handleAdminLogin}
+              className="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold text-sm"
+            >
+              Unlock Admin Mode
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* BOOK READER MODAL */}
+      {selectedBook && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+            <div className="flex justify-between items-start gap-3 border-b border-stone-200 pb-3">
+              <div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  {selectedBook.exam} • {selectedBook.subject}
+                </span>
+                <h3 className="font-bold text-lg text-slate-900 mt-1">{selectedBook.title}</h3>
+                <p className="text-xs text-slate-500">
+                  By {selectedBook.author} • {selectedBook.pages} pages
+                </p>
+              </div>
+              <button onClick={() => setSelectedBook(null)} className="p-1 rounded-lg hover:bg-stone-100">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap overflow-y-auto flex-1">
+              {selectedBook.content}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DOCUMENT PREVIEW MODAL */}
+      {selectedDoc && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-start">
+              <h3 className="font-bold text-base break-all">{selectedDoc.title}</h3>
+              <button onClick={() => setSelectedDoc(null)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 rounded-lg bg-[#FAF9F6] border font-mono text-xs whitespace-pre-wrap max-h-60 overflow-y-auto">
+              {selectedDoc.preview}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ADMIN ADD NOTIFICATION MODAL */}
+      {showAddNotifModal && isAdmin && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 space-y-3">
+            <h3 className="font-bold text-base">Add Vacancy / Exam Notification</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={newNotifForm.exam}
+                onChange={(e) => setNewNotifForm((p) => ({ ...p, exam: e.target.value }))}
+                className="p-2 rounded border text-xs"
+              >
+                <option value="ALL">All Exams</option>
+                <option value="JEE">JEE</option>
+                <option value="UPSI">UPSI</option>
+                <option value="SSC CGL Mains">SSC CGL Mains</option>
+                <option value="AHC RO">AHC RO</option>
+              </select>
+              <select
+                value={newNotifForm.type}
+                onChange={(e) => setNewNotifForm((p) => ({ ...p, type: e.target.value }))}
+                className="p-2 rounded border text-xs"
+              >
+                <option value="New Vacancy">New Vacancy</option>
+                <option value="Exam Alert">Exam Alert</option>
+              </select>
+            </div>
+            <input
+              placeholder="Title"
+              value={newNotifForm.title}
+              onChange={(e) => setNewNotifForm((p) => ({ ...p, title: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <input
+              placeholder="Last Date (e.g. Jan 20, 2027)"
+              value={newNotifForm.lastDate}
+              onChange={(e) => setNewNotifForm((p) => ({ ...p, lastDate: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <input
+              placeholder="Official Link URL (https://...)"
+              value={newNotifForm.link}
+              onChange={(e) => setNewNotifForm((p) => ({ ...p, link: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <textarea
+              rows={3}
+              placeholder="Short summary..."
+              value={newNotifForm.summary}
+              onChange={(e) => setNewNotifForm((p) => ({ ...p, summary: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setShowAddNotifModal(false)} className="px-3 py-1.5 rounded border text-xs">
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (!newNotifForm.title.trim()) return;
+                  updateCoreContent((prev) => ({
+                    ...prev,
+                    notifications: [
+                      {
+                        id: `notif_${Date.now()}`,
+                        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                        ...newNotifForm
+                      },
+                      ...(prev.notifications || [])
+                    ]
+                  }));
+                  setNewNotifForm({ exam: 'AHC RO', type: 'New Vacancy', title: '', lastDate: '', link: '', summary: '' });
+                  setShowAddNotifModal(false);
+                  showToast('Notification published.');
+                }}
+                className="px-4 py-1.5 rounded bg-emerald-700 text-white text-xs font-bold"
+              >
+                Publish
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ADMIN ADD BOOK MODAL */}
+      {showAddBookModal && isAdmin && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 space-y-3">
+            <h3 className="font-bold text-base">Add Book / Study Notes</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={newBookForm.exam}
+                onChange={(e) => setNewBookForm((p) => ({ ...p, exam: e.target.value }))}
+                className="p-2 rounded border text-xs"
+              >
+                <option value="ALL">All Exams</option>
+                <option value="JEE">JEE</option>
+                <option value="UPSI">UPSI</option>
+                <option value="SSC CGL Mains">SSC CGL Mains</option>
+                <option value="AHC RO">AHC RO</option>
+              </select>
+              <input
+                placeholder="Subject"
+                value={newBookForm.subject}
+                onChange={(e) => setNewBookForm((p) => ({ ...p, subject: e.target.value }))}
+                className="p-2 rounded border text-xs"
+              />
+            </div>
+            <input
+              placeholder="Book Title"
+              value={newBookForm.title}
+              onChange={(e) => setNewBookForm((p) => ({ ...p, title: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                placeholder="Author"
+                value={newBookForm.author}
+                onChange={(e) => setNewBookForm((p) => ({ ...p, author: e.target.value }))}
+                className="p-2 rounded border text-xs"
+              />
+              <input
+                type="number"
+                placeholder="Pages"
+                value={newBookForm.pages}
+                onChange={(e) => setNewBookForm((p) => ({ ...p, pages: Number(e.target.value) }))}
+                className="p-2 rounded border text-xs"
+              />
+            </div>
+            <textarea
+              rows={4}
+              placeholder="Book content / chapters..."
+              value={newBookForm.content}
+              onChange={(e) => setNewBookForm((p) => ({ ...p, content: e.target.value }))}
+              className="w-full p-2 rounded border text-xs"
+            />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setShowAddBookModal(false)} className="px-3 py-1.5 rounded border text-xs">
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (!newBookForm.title.trim()) return;
+                  updateCoreContent((prev) => ({
+                    ...prev,
+                    books: [{ id: `book_${Date.now()}`, ...newBookForm }, ...(prev.books || [])]
+                  }));
+                  setNewBookForm({ exam: 'AHC RO', subject: '', title: '', author: '', pages: 30, content: '' });
+                  setShowAddBookModal(false);
+                  showToast('Book added to library.');
+                }}
+                className="px-4 py-1.5 rounded bg-emerald-700 text-white text-xs font-bold"
+              >
+                Save Book
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TOAST */}
+      {toast && (
+        <div className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
