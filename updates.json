@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-29T18:32:00+05:30",
+  "meta": {
+    "exam": "AHC RO",
+    "negativeMarking": false,
+    "stages": ["Prelims", "Mains", "Typing"],
+    "cutoffEstimate": 149
+  },
+  "notifications": [
+    {
+      "id": "notif-ahc-ro-mains-2027",
+      "title": "AHC RO Mains Schedule & Typing Instructions",
+      "category": "Exam Alert",
+      "exam": "AHC RO",
+      "lastDate": "2027-02-15",
+      "officialUrl": "https://www.allahabadhighcourt.in/",
+      "summary": "Verify Stage-III 50M typing guidelines, translation/precis format, and admit card notice."
+    }
+  ],
+  "books": [
+    {
+      "id": "book-ahc-ro-hindi-notes",
+      "title": "AHC RO Mains: Official Correspondence & Precis Notes",
+      "exam": "AHC RO",
+      "author": "PREPNOVA Editorial",
+      "language": "Hindi / English",
+      "sourceUrl": "https://www.allahabadhighcourt.in/",
+      "content": "Shaskiya patra format: Patra, Paripatra, Ardh-Shaskiya Patra, Karyalay Adesh, and crisp 1/3rd precis structure."
+    }
+  ]
+}
