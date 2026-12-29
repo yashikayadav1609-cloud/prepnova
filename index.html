@@ -5,138 +5,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PREPNOVA — Command Center</title>
   <style>
-    :root {
-      --tab-bg: linear-gradient(160deg, #eff6ff 0%, #fdf2f8 52%, #fff1f2 100%);
-      --tab-accent: #e11d48;
-      --tab-accent-2: #0284c7;
-      --tab-pill-bg: #fce7f3;
-      --tab-pill-border: #f9a8d4;
-      --tab-pill-text: #9d174d;
-      --tab-card-tint: rgba(255, 255, 255, 0.96);
-    }
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari", Roboto, sans-serif;
-      background: var(--tab-bg);
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Noto Sans Devanagari", Roboto, sans-serif;
+      background: linear-gradient(160deg, #eff6ff 0%, #fdf2f8 48%, #fff1f2 100%);
       color: #0f172a;
       min-height: 100vh;
-      transition: background .28s ease;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Reference-inspired Light Blue -> Pink -> Red Gradient Header */
     header {
-      background: radial-gradient(circle at 82% 35%, rgba(225, 29, 46, 0.28), transparent 45%), #09090b;
+      background: linear-gradient(115deg, #1d4ed8 0%, #38bdf8 26%, #c026d3 60%, #ec4899 80%, #ef4444 100%);
       color: #fff;
-      border-bottom: 3px solid #e11d2e;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 30px rgba(30, 58, 138, 0.16);
     }
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 14px 18px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 18px; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      border-bottom: 1px solid #27272a; padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25); padding-bottom: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: linear-gradient(135deg, #ef233c, #991b1b);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.32); border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px;
+      backdrop-filter: blur(6px);
     }
-    .brand-name { font-weight: 900; font-size: 19px; letter-spacing: .5px; }
-    .brand-name span { color: #ef4444; }
-    .sub { font-size: 12px; color: #a1a1aa; }
+    .brand-name { font-weight: 800; font-size: 19px; letter-spacing: .4px; }
+    .brand-name span { color: #ffe4e6; }
+    .sub { font-size: 12px; color: rgba(255, 255, 255, 0.92); }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"], textarea {
       font-family: inherit; font-size: 13.5px; border-radius: 10px;
       border: 1px solid #cbd5e1; padding: 8px 11px; background: #fff; color: #0f172a;
     }
-    header select, header input { background: #16161a; border-color: #3f3f46; color: #fff; }
-    header select option { background: #16161a; color: #fff; }
-    .btn { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; transition: transform .12s ease; }
+    header select, header input {
+      background: rgba(15, 23, 42, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #fff;
+    }
+    header select option { color: #0f172a; background: #fff; }
+
+    .btn { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; transition: transform .12s ease, opacity .12s ease; }
     .btn:hover { transform: translateY(-1px); }
-    .btn-red { background: #e11d2e; color: #fff; }
-    .btn-dark { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
-    .btn-accent { background: var(--tab-accent); color: #fff; }
+    .btn-grad { background: linear-gradient(90deg, #0284c7 0%, #db2777 55%, #e11d48 100%); color: #fff; }
+    .btn-glass { background: rgba(15, 23, 42, 0.32); color: #fff; border: 1px solid rgba(255, 255, 255, 0.42); }
     .btn-light { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
-    .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 6px 10px; font-size: 12px; }
     .btn-bm { background: #fdf2f8; color: #9d174d; border: 1px solid #f9a8d4; }
     .btn-bm.active { background: #db2777; color: #fff; border-color: #db2777; }
-    .hero { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 16px; align-items: center; padding: 14px 0 6px; }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 10px; }
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 6px;
-      background: #2a1215; border: 1px solid #7f1d1d; color: #f87171;
-      font-size: 10.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase;
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
     }
-    h1 { margin: 8px 0 4px; font-size: 28px; font-weight: 900; }
-    h1 span { color: #ef4444; }
-    .kpis { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-    .kpi { background: #16161a; border: 1px solid #27272a; border-radius: 11px; padding: 9px 15px; min-width: 110px; }
-    .kpi small { display: block; font-size: 10px; color: #a1a1aa; text-transform: uppercase; font-weight: 700; }
-    .kpi strong { font-size: 21px; font-weight: 900; }
-    .hero-art {
-      background: linear-gradient(125deg, rgba(56, 189, 248, 0.16), rgba(236, 72, 153, 0.18), rgba(225, 29, 46, 0.22));
-      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 8px 10px;
+    h1 { margin: 8px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.3px; }
+    .kpis { display: flex; gap: 10px; }
+    .kpi {
+      background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px; padding: 10px 16px; min-width: 112px; backdrop-filter: blur(6px);
     }
-    .hero-art svg { width: 100%; height: auto; display: block; }
+    .kpi small { display: block; font-size: 10.5px; color: rgba(255, 255, 255, 0.88); text-transform: uppercase; font-weight: 700; }
+    .kpi strong { font-size: 22px; font-weight: 800; }
+
     nav { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
     nav button {
-      background: transparent; color: #d4d4d8; border: 1px solid transparent;
-      padding: 8px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
-    nav button.active { background: #e11d2e; color: #fff; }
-    nav button:hover:not(.active) { background: #27272a; color: #fff; }
-    main { max-width: 1140px; margin: 0 auto; padding: 22px 18px 46px; }
+    nav button.active { background: #fff; color: #be185d; border-color: #fff; }
+    nav button:hover:not(.active) { background: rgba(255, 255, 255, 0.28); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 22px 18px 44px; }
     .card {
-      background: var(--tab-card-tint); border: 1px solid #e2e8f0; border-top: 4px solid var(--tab-accent);
-      border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #e2e8f0;
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
     .pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      background: var(--tab-pill-bg); border: 1px solid var(--tab-pill-border);
-      color: var(--tab-pill-text); font-size: 11.5px; font-weight: 700;
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: linear-gradient(90deg, #e0f2fe, #fce7f3); border: 1px solid #f9a8d4;
+      color: #9d174d; font-size: 11.5px; font-weight: 700;
     }
-    .toast { background: var(--tab-accent); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; display: none; }
+    .toast {
+      background: linear-gradient(90deg, #0369a1, #be185d); color: #fff;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      margin-bottom: 12px; display: none;
+    }
     .bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .bar > div { height: 100%; background: linear-gradient(90deg, var(--tab-accent-2), var(--tab-accent)); }
+    .bar > div { height: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899, #ef4444); }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; background: #fff; }
-    .row-left { display: flex; align-items: center; gap: 10px; flex: 1; }
     .done { text-decoration: line-through; color: #94a3b8; }
     textarea { width: 100%; }
-    .opt { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 13.5px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-size: 13.5px; }
     .opt.right { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
     .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .exp { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--tab-pill-bg); border-left: 4px solid var(--tab-accent); font-size: 13px; color: #0f172a; line-height: 1.5; }
-    .note-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
-    .note-line {
-      padding: 9px 12px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0;
-      border-left: 3px solid var(--tab-accent-2); font-size: 13.5px; line-height: 1.5; color: #1e293b;
+    .exp { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fdf2f8; border-left: 4px solid #ec4899; font-size: 13px; color: #1e293b; line-height: 1.5; }
+    .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 13px; color: #78350f; }
+
+    /* Clean Structured Notes Layout (replaces cramped monospace <pre>) */
+    .note-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .note-item {
+      padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(224,242,254,0.45), rgba(252,231,243,0.45));
+      border: 1px solid #e2e8f0; font-size: 13.5px; line-height: 1.55; color: #1e293b;
     }
-    .note-key { font-weight: 800; color: var(--tab-accent); margin-right: 5px; }
-    .score-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .score-box { background: #fff; border: 1px solid #e2e8f0; border-top: 3px solid var(--tab-accent-2); border-radius: 12px; padding: 11px 13px; }
-    .score-box small { display: block; font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700; }
-    .score-box strong { font-size: 20px; color: #0f172a; }
-    .login-modal { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.88); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-    .login-box { background: #fff; border-top: 5px solid #e11d2e; border-radius: 18px; padding: 24px; max-width: 400px; width: 100%; }
-    .login-box input { width: 100%; margin-bottom: 10px; }
-    a { color: var(--tab-accent); font-weight: 700; text-decoration: none; }
+    .note-key { font-weight: 800; color: #0369a1; margin-right: 4px; }
+
+    a { color: #be185d; font-weight: 700; text-decoration: none; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 14px; }
     .qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .inline-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="loginModal" class="login-modal hidden">
-    <div class="login-box">
-      <h2>PREP<span style="color:#e11d2e">NOVA</span> Login</h2>
-      <p class="sub" style="color:#64748b;margin:0 0 14px">Enter your name and 4-digit PIN. Yash uses Admin PIN.</p>
-      <input type="text" id="loginName" placeholder="Your Name (e.g. Rahul, Kajal, Yash)" />
-      <input type="password" id="loginPin" placeholder="4-digit PIN" maxlength="8" />
-      <button class="btn btn-red" style="width:100%;padding:10px" onclick="handleLogin()">Login / Create Profile</button>
-    </div>
-  </div>
-
   <header>
     <div class="wrap">
       <div class="topbar">
@@ -144,7 +128,7 @@
           <div class="logo">P</div>
           <div>
             <div class="brand-name">PREP<span>NOVA</span></div>
-            <div class="sub"><span id="lblProfile">Profile</span>: <strong id="activeProfile" style="color:#fff">student_1</strong> <span id="adminTag" class="badge hidden" style="margin-left:6px">ADMIN</span></div>
+            <div class="sub"><span id="lblProfile">Profile</span>: <span id="activeProfile" class="mono">student_1</span></div>
           </div>
         </div>
         <div class="controls">
@@ -154,45 +138,25 @@
             <option value="UPSI">UPSI (+2.5 / 0)</option>
             <option value="JEE">JEE (+4 / -1)</option>
           </select>
-          <button class="btn btn-dark" id="langBtn" onclick="toggleLang()">EN / HI</button>
-          <button class="btn btn-dark" onclick="syncUpdatesJson()">Sync updates.json</button>
-          <button class="btn btn-dark" onclick="openLogin()">Switch / Logout</button>
+          <input type="text" id="profileInput" value="student_1" style="width:105px" />
+          <button class="btn btn-glass" onclick="switchProfile()">Switch</button>
+          <button class="btn btn-glass" id="langBtn" onclick="toggleLang()">EN / HI</button>
+          <button class="btn btn-glass" id="adminBtn" onclick="toggleAdmin()">Admin OFF</button>
         </div>
       </div>
 
       <div class="hero">
         <div>
           <span class="badge" id="lblTarget">Active Target</span>
-          <h1><span id="heroExam" style="color:#fff">SSC CGL Mains</span> <span>Command Center</span></h1>
-          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • Shared Catalog + One-Line Reader</div>
-          <div class="kpis">
-            <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts" style="color:#ef4444">0</strong></div>
-            <div class="kpi"><small id="lblBooks">Books Ready</small><strong id="kpiBooks" style="color:#38bdf8">0</strong></div>
-          </div>
+          <h1><span id="heroExam">SSC CGL Mains</span> Command Center</h1>
+          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking">+3 / -1</strong> • Clean Notes Reader + Instant Quiz + Revision Hub</div>
         </div>
-        <div class="hero-art">
-          <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
-                <stop offset="55%" stop-color="#ec4899" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.4"/>
-              </linearGradient>
-            </defs>
-            <rect x="0" y="0" width="420" height="150" rx="12" fill="url(#skyGrad)"/>
-            <rect x="135" y="28" width="155" height="96" rx="8" fill="#ffffff" fill-opacity="0.92"/>
-            <rect x="145" y="42" width="66" height="58" rx="5" fill="#ec4899"/>
-            <rect x="220" y="42" width="60" height="24" rx="4" fill="#0284c7"/>
-            <rect x="220" y="74" width="60" height="26" rx="4" fill="#f43f5e"/>
-            <circle cx="176" cy="24" r="7" fill="#fde68a"/><path d="M167 34 Q176 30 185 34 L187 54 L165 54 Z" fill="#e11d2e"/>
-            <circle cx="246" cy="24" r="7" fill="#fed7aa"/><path d="M237 34 Q246 30 255 34 L257 54 L235 54 Z" fill="#0284c7"/>
-            <path d="M352 146 Q360 100 375 56" stroke="#38bdf8" stroke-width="10" fill="none" stroke-linecap="round"/>
-            <polygon points="375,24 388,58 362,58" fill="#ffffff"/><polygon points="375,24 382,42 368,42" fill="#e11d2e"/>
-            <rect x="315" y="46" width="12" height="78" rx="2" fill="#f43f5e"/><polygon points="315,124 327,124 321,142" fill="#fde68a"/>
-            <circle cx="62" cy="76" r="7" fill="#fde68a"/><path d="M53 86 L72 86 L78 126 L54 126 Z" fill="#38bdf8"/>
-          </svg>
+        <div class="kpis">
+          <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts">0</strong></div>
+          <div class="kpi"><small id="lblBooks">Books Ready</small><strong id="kpiBooks">0</strong></div>
         </div>
       </div>
+
       <nav id="navTabs"></nav>
     </div>
   </header>
@@ -203,22 +167,6 @@
   </main>
 
   <script>
-    const ADMIN_NAME = 'yash';
-    const ADMIN_PIN = '2026';
-
-    const TAB_THEMES = {
-      books:    { bg: 'linear-gradient(160deg, #e0f2fe 0%, #fce7f3 55%, #ffe4e6 100%)', accent: '#db2777', accent2: '#0284c7', pillBg: '#fdf2f8', pillBorder: '#f9a8d4', pillText: '#9d174d' },
-      pyq:      { bg: 'linear-gradient(160deg, #dbeafe 0%, #ede9fe 52%, #fce7f3 100%)', accent: '#4f46e5', accent2: '#0ea5e9', pillBg: '#e0e7ff', pillBorder: '#a5b4fc', pillText: '#3730a3' },
-      revision: { bg: 'linear-gradient(160deg, #ffe4e6 0%, #fef3c7 55%, #e0f2fe 100%)', accent: '#e11d48', accent2: '#f59e0b', pillBg: '#ffe4e6', pillBorder: '#fda4af', pillText: '#9f1239' },
-      alerts:   { bg: 'linear-gradient(160deg, #fef2f2 0%, #fce7f3 50%, #e0f2fe 100%)', accent: '#dc2626', accent2: '#ec4899', pillBg: '#fee2e2', pillBorder: '#fca5a5', pillText: '#991b1b' },
-      syllabus: { bg: 'linear-gradient(160deg, #ecfeff 0%, #e0f2fe 55%, #fae8ff 100%)', accent: '#0891b2', accent2: '#c026d3', pillBg: '#cffafe', pillBorder: '#67e8f9', pillText: '#155e75' },
-      plan:     { bg: 'linear-gradient(160deg, #fdf2f8 0%, #e0f2fe 55%, #f0fdf4 100%)', accent: '#be185d', accent2: '#0d9488', pillBg: '#fce7f3', pillBorder: '#f472b6', pillText: '#831843' },
-      mains:    { bg: 'linear-gradient(160deg, #eff6ff 0%, #fce7f3 60%, #fff7ed 100%)', accent: '#2563eb', accent2: '#ea580c', pillBg: '#dbeafe', pillBorder: '#93c5fd', pillText: '#1e40af' },
-      vault:    { bg: 'linear-gradient(160deg, #f3e8ff 0%, #e0f2fe 55%, #ffe4e6 100%)', accent: '#9333ea', accent2: '#e11d48', pillBg: '#f3e8ff', pillBorder: '#d8b4fe', pillText: '#6b21a8' },
-      backup:   { bg: 'linear-gradient(160deg, #e0f2fe 0%, #f1f5f9 55%, #fce7f3 100%)', accent: '#0369a1', accent2: '#db2777', pillBg: '#e0f2fe', pillBorder: '#7dd3fc', pillText: '#075985' },
-      admin:    { bg: 'linear-gradient(160deg, #fef2f2 0%, #fff1f2 55%, #f1f5f9 100%)', accent: '#b91c1c', accent2: '#0f172a', pillBg: '#fee2e2', pillBorder: '#fca5a5', pillText: '#7f1d1d' }
-    };
-
     const EXAMS = {
       'SSC CGL Mains': { label: 'SSC CGL Mains', marking: '+3 / -1', pos: 3, neg: 1 },
       'AHC RO': { label: 'AHC RO/ARO', marking: '+1 / 0', pos: 1, neg: 0 },
@@ -226,30 +174,48 @@
       'JEE': { label: 'JEE Main', marking: '+4 / -1', pos: 4, neg: 1 }
     };
 
-    const DEFAULT_NOTIFS = [
-      { id: 'n1', exam: 'SSC CGL Mains', title: 'SSC CGL Tier-II Pattern', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking. Vocab PDFs, Science & PYQs loaded.' },
-      { id: 'n2', exam: 'AHC RO', title: 'AHC RO/ARO Typing & GS', link: 'https://www.allahabadhighcourt.in/', summary: '+1 / 0 marking. Daily typing drill ready.' },
-      { id: 'n3', exam: 'UPSI', title: 'UPSI Constitution & Law', link: 'https://uppbpb.gov.in/', summary: '+2.5 / 0 marking.' },
-      { id: 'n4', exam: 'JEE', title: 'JEE Main Error Log', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking.' }
+    const NOTIFS = [
+      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II Pattern (Maths 30 + Reasoning 30 + English 45)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking in Section-I & II. Vocab PDFs, Science & PYQs loaded.' }
     ];
 
-    const DEFAULT_BOOKS = [
-      { id: 'b_pv', exam: 'SSC CGL Mains', category: 'Phrasal Verbs', title: '200 Most Repeated Phrasal Verbs (Inspector Baba)', content: '1. Account for - Explain reason\n2. Add up - Make sense\n3. Call off - Cancel\n4. Carry out - Fulfill\n5. Come across - Meet by chance\n6. Cope with - Manage\n7. Get over - Recover\n8. Look into - Investigate\n9. Put off - Postpone\n10. Turn down - Reject' },
-      { id: 'b_fp', exam: 'SSC CGL Mains', category: 'Fixed Prepositions', title: 'Top 250 Fixed Prepositions (Inspector Baba)', content: 'AT: Adept, Good, Laugh, Look, Stare\nFROM: Abstain, Prevent, Refrain, Stop\nOF: Afraid, Aware, Deprive, Fond, Guilty\nTO: Addicted, Accustomed, Prefer, Senior\nWITH: Comply, Deal, Satisfied, Teeming' },
-      { id: 'b_sp', exam: 'SSC CGL Mains', category: 'Spellings', title: 'Top 400 Spellings (Inspector Baba)', content: 'Accommodate | Bureaucracy | Connoisseur | Embarrassment | Millennium | Questionnaire | Surveillance' },
-      { id: 'b_id', exam: 'SSC CGL Mains', category: 'Idioms', title: 'Top 450 Idioms (Inspector Baba)', content: 'Bite the bullet - Face bravely\nBreak the ice - Start talk\nBurn midnight oil - Study late\nPiece of cake - Easy task' },
-      { id: 'b_ows', exam: 'SSC CGL Mains', category: 'OWS', title: 'Top 550 OWS (Inspector Baba)', content: 'Altruist - Selfless helper\nEphemeral - Short-lived\nOmniscient - All-knowing\nPanacea - Cure-all' },
-      { id: 'b_sc', exam: 'SSC CGL Mains', category: 'Science', title: 'JM Express Science - Quick Revision', content: 'CELL: Ribosome (protein) | Mitochondria (ATP) | Lysosome (suicide bag)\nVITAMINS: A (Night blindness) | B1 (Beri-beri) | B3 (Pellagra) | C (Scurvy) | D (Rickets)\nPHYSICS: F=ma | Convex (Hypermetropia) | Concave (Myopia)' },
-      { id: 'b_ca', exam: 'SSC CGL Mains', category: 'Current Affairs', title: 'UP-Prelims-26 Current Revision', content: 'UNESCO: Sarnath (45th site, Jul 2026)\nRAMSAR: 103 sites (Nov 2026)\nUP BUDGET 2026-27: Rs 9,12,696.35 crore' }
+    const BOOKS = [
+      {
+        id: 'b_science', exam: 'SSC CGL Mains', category: 'Science',
+        title: 'JM Express Science - Quick Revision',
+        content:
+          'CELL: Ribosome (protein factory), Chloroplast (kitchen), Mitochondria (ATP powerhouse), Lysosome (suicide bag), Golgi (traffic police), ER (protein/lipid).\n' +
+          'DISCOVERIES: Nucleus - Robert Brown (1831) | DNA - Friedrich Miescher (1869) | Double-helix - Watson & Crick (1953).\n' +
+          'HORMONES: Estrogen, Progesterone, Prolactin, Testosterone, Insulin | Plant: Auxin, Gibberellin, Cytokinin, ABA.\n' +
+          'VITAMINS: A (Night blindness), B1 (Beri-beri), B3 (Pellagra), C (Scurvy), D (Rickets), E (Fertility), K (Clotting).\n' +
+          'HEART CHAMBERS: Fish 2, Amphibians 3, Reptiles 3 (Crocodile 4), Birds 4, Mammals 4.\n' +
+          'CHEMISTRY: Blue vitriol (CuSO4), Washing soda (Na2CO3), Gypsum (CaSO4.2H2O), Laughing gas (N2O), Slaked lime (Ca(OH)2).\n' +
+          'PHYSICS: Newton F=ma | EM Waves: Radio > Microwave > IR > Visible > UV > X-rays > Gamma | Convex: Hypermetropia, Concave: Myopia.'
+      },
+      {
+        id: 'b_ca', exam: 'SSC CGL Mains', category: 'Current Affairs',
+        title: 'UP-Prelims-26 Current Revision',
+        content:
+          'AWARDS: International Booker 2026 - Taiwan Travelogue | Padma 2026 - 131 total (N. Rajam Padma Vibhushan) | Oscars 98th - One Battle after Another.\n' +
+          'SUMMITS 2026: WEF 56th (Davos), BRICS 18th (New Delhi), SCO 26th (Bishkek), G7 52nd (France), G20 21st (Miami), COP31 (Antalya).\n' +
+          'HERITAGE & RAMSAR: Sarnath (45th UNESCO site, Jul 2026) | 103 Ramsar sites (Nov 2026) | Census 2027 (digital + self-enumeration).\n' +
+          'UP BUDGET 2026-27: Rs 9,12,696.35 crore; GSDP est. Rs 39,75,500 crore.'
+      },
+      {
+        id: 'b_phrasal', exam: 'SSC CGL Mains', category: 'Phrasal Verbs',
+        title: '200 Most Repeated Phrasal Verbs (Starter)',
+        content:
+          '1. Account for - Explain reason / answer for\n2. Add up - Make sense / be consistent\n3. Call off - Cancel\n4. Carry out - Complete / fulfill\n5. Come across - Meet by chance\n6. Cope with - Manage difficulty\n7. Get over - Recover / overcome\n8. Look into - Investigate\n9. Put off - Postpone\n10. Turn down - Reject offer'
+      }
     ];
 
-    const DEFAULT_PYQS = [
-      { id: 'h1', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "_____ record-keeping made it difficult for the agency."', opts: ['Hazard', 'Haphazard', 'Hazarded', 'Hazardous'], ans: 1, exp: 'Haphazard means random or unorganized.' },
-      { id: 'sc1', year: '2026', subject: 'Science', exam: 'SSC CGL Mains', tag: 'JM Express', q: 'Which radioisotope is used for cancer radiotherapy?', opts: ['Sodium-24', 'Cobalt-60', 'Iodine-131', 'Phosphorus-32'], ans: 1, exp: 'Cobalt-60 is used in radiotherapy.' },
-      { id: 'ca1', year: '2026', subject: 'Current Affairs', exam: 'SSC CGL Mains', tag: 'UP-Prelims-26', q: 'Which site became India\'s 45th UNESCO World Heritage Site in July 2026?', opts: ['Ajanta Caves', 'Sarnath', 'Mahabalipuram', 'Hampi'], ans: 1, exp: 'Sarnath (UP) was added on 25 July 2026.' }
+    const PYQS = [
+      { id: 'sc1', year: '2026', subject: 'Science', exam: 'SSC CGL Mains', tag: 'JM Express', q: 'Which radioisotope is used for cancer radiotherapy?', opts: ['Sodium-24', 'Cobalt-60', 'Iodine-131', 'Phosphorus-32'], ans: 1, exp: 'Cobalt-60 is used in cancer treatment (radiotherapy).' },
+      { id: 'sc2', year: '2026', subject: 'Science', exam: 'SSC CGL Mains', tag: 'JM Express', q: 'Which reptile has a 4-chambered heart?', opts: ['Turtle', 'Lizard', 'Crocodile', 'Chameleon'], ans: 2, exp: 'Crocodile is the 4-chambered exception among reptiles.' },
+      { id: 'ca1', year: '2026', subject: 'Current Affairs', exam: 'SSC CGL Mains', tag: 'UP-Prelims-26', q: 'Which site became India\'s 45th UNESCO World Heritage Site in July 2026?', opts: ['Ajanta Caves', 'Sarnath', 'Mahabalipuram', 'Hampi'], ans: 1, exp: 'Ancient Buddhist Site of Sarnath (Uttar Pradesh) was included on 25 July 2026.' },
+      { id: 'h1', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "_____ record-keeping made it difficult for the agency to keep track of its clients."', opts: ['Hazard', 'Haphazard', 'Hazarded', 'Hazardous'], ans: 1, exp: 'Haphazard means random, unorganized, or unplanned.' }
     ];
 
-    const BASE_TABS = [
+    const TABS = [
       ['books', 'Vocab & Books', 'किताबें & Vocab'],
       ['pyq', 'PYQ Arena', 'PYQ टेस्ट'],
       ['revision', 'Bookmarks & Mistakes', 'रिविज़न हब'],
@@ -263,134 +229,58 @@
 
     const DEFAULT_USER = {
       exam: 'SSC CGL Mains', lang: 'EN', answers: {}, bookmarks: [], mistakes: [], extraBooks: [], extraPyqs: [],
-      syllabus: {
-        'SSC CGL Mains': [{ id: 'sc1', topic: 'Vocab PDFs, Science & Current Affairs', done: false }],
-        'AHC RO': [{ id: 'a1', topic: 'Computer & Typing Drill', done: false }],
-        'UPSI': [{ id: 'u1', topic: 'Constitution & Writs', done: false }],
-        'JEE': [{ id: 'j1', topic: 'Mechanics & Error Log', done: false }]
-      },
-      timetable: [{ id: 't1', slot: '06:30 – 08:30', task: 'Vocab & Science Revision', done: false }],
+      syllabus: { 'SSC CGL Mains': [{ id: 'sc1', topic: 'Science & Current Affairs Quick Notes', done: false }, { id: 'sc2', topic: 'Vocab PDFs & PYQs', done: false }] },
+      timetable: [{ id: 't1', slot: '06:30 – 08:30', task: 'Science & Vocab Revision', done: false }],
       mainsDraft: '', typingText: '', vaultDocs: []
     };
 
-    const REG_KEY = 'prepnova_users_registry_v1';
-    const SHARED_KEY = 'prepnova_shared_content_v1';
-    const SESSION_KEY = 'prepnova_active_session_v1';
-
-    let profileId = 'student_1', displayName = 'student_1', isAdmin = false;
-    let activeTab = 'books', bookCat = 'ALL', subjectFilter = 'ALL', revFilter = 'ALL', pendingDoc = null;
-
-    function escapeHtml(val) {
-      return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-    function getRegistry() { try { return JSON.parse(localStorage.getItem(REG_KEY) || '{}'); } catch (e) { return {}; } }
-    function saveRegistry(reg) { try { localStorage.setItem(REG_KEY, JSON.stringify(reg)); } catch (e) {} }
-    function getShared() {
-      try { const s = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}'); return { notifs: s.notifs || [], books: s.books || [], pyqs: s.pyqs || [] }; }
-      catch (e) { return { notifs: [], books: [], pyqs: [] }; }
-    }
-    function saveShared(s) { try { localStorage.setItem(SHARED_KEY, JSON.stringify(s)); } catch (e) {} }
-
-    const uKey = (id) => 'prepnova_v4_' + (id || profileId);
+    let profileId = 'student_1', isAdmin = false, activeTab = 'books', bookCat = 'ALL', subjectFilter = 'ALL', revFilter = 'ALL', pendingDoc = null;
+    const uKey = () => 'prepnova_v3_' + profileId;
     function loadUser() {
       try {
-        const raw = localStorage.getItem(uKey()) || localStorage.getItem('prepnova_v3_' + profileId);
+        const raw = localStorage.getItem(uKey());
         const base = JSON.parse(JSON.stringify(DEFAULT_USER));
-        const parsed = raw ? JSON.parse(raw) : {};
-        return { ...base, ...parsed, syllabus: { ...base.syllabus, ...(parsed.syllabus || {}) } };
+        return raw ? Object.assign(base, JSON.parse(raw)) : base;
       } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_USER)); }
     }
     let user = loadUser();
     function saveUser() { try { localStorage.setItem(uKey(), JSON.stringify(user)); } catch (e) {} }
+    const allBooks = () => [...BOOKS, ...(user.extraBooks || [])];
+    const allPyqs = () => [...PYQS, ...(user.extraPyqs || [])];
 
-    const allNotifs = () => [...DEFAULT_NOTIFS, ...getShared().notifs];
-    const allBooks = () => [...DEFAULT_BOOKS, ...getShared().books, ...(user.extraBooks || [])];
-    const allPyqs = () => [...DEFAULT_PYQS, ...getShared().pyqs, ...(user.extraPyqs || [])];
-
-    function openLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
-    function handleLogin() {
-      const rawName = (document.getElementById('loginName').value || '').trim();
-      const pin = (document.getElementById('loginPin').value || '').trim();
-      if (!rawName || pin.length < 4) { toast('Enter name and 4-digit PIN'); return; }
-      const id = rawName.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-      if (id === ADMIN_NAME) {
-        if (pin !== ADMIN_PIN) { toast('Wrong Admin PIN'); return; }
-        isAdmin = true;
-      } else {
-        const reg = getRegistry();
-        if (reg[id] && reg[id].pin !== pin) { toast('Wrong PIN'); return; }
-        if (!reg[id]) { reg[id] = { name: rawName, pin, created: new Date().toLocaleDateString() }; saveRegistry(reg); }
-        isAdmin = false;
-      }
-      profileId = id; displayName = rawName;
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ profileId, displayName, isAdmin }));
-      user = loadUser(); activeTab = 'books';
-      document.getElementById('loginModal').classList.add('hidden');
-      document.getElementById('activeProfile').textContent = displayName;
-      document.getElementById('adminTag').classList.toggle('hidden', !isAdmin);
-      document.getElementById('examSelect').value = user.exam;
-      toast('Welcome, ' + displayName); render();
-    }
-
-    async function syncUpdatesJson() {
-      try {
-        const res = await fetch('./updates.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) { toast('updates.json not found'); return; }
-        const data = await res.json();
-        const s = getShared();
-        const bookKeys = new Set([...DEFAULT_BOOKS, ...s.books].map(b => `${(b.title \vert{}\vert{} '').toLowerCase()}\vert{}${b.exam || ''}`));
-        const pyqKeys = new Set([...DEFAULT_PYQS, ...s.pyqs].map(q => `${(q.q \vert{}\vert{} '').toLowerCase()}\vert{}${q.exam || ''}`));
-        let bAdd = 0, qAdd = 0;
-        if (Array.isArray(data.books)) {
-          data.books.forEach((b, i) => {
-            if (!b || !b.title) return;
-            const exam = b.exam || 'SSC CGL Mains';
-            const k = `${String(b.title).toLowerCase()}\vert{}${exam}`;
-            if (!bookKeys.has(k)) { bookKeys.add(k); s.books.push({ id: 'ub_' + i + '_' + Date.now(), exam, ...b }); bAdd++; }
-          });
-        }
-        if (Array.isArray(data.pyqs)) {
-          data.pyqs.forEach((q, i) => {
-            if (!q || !q.q || !Array.isArray(q.opts)) return;
-            const exam = q.exam || 'SSC CGL Mains';
-            const k = `${String(q.q).toLowerCase()}\vert{}${exam}`;
-            if (!pyqKeys.has(k)) { pyqKeys.add(k); s.pyqs.push({ id: 'uq_' + i + '_' + Date.now(), exam, year: '2026', subject: 'Vocab', tag: 'Feed', ...q }); qAdd++; }
-          });
-        }
-        saveShared(s);
-        toast(`Synced updates.json (+${bAdd} books, +${qAdd} PYQs)`);
-        render();
-      } catch (e) { toast('Could not sync updates.json'); }
-    }
-
-    function applyTabTheme() {
-      const t = TAB_THEMES[activeTab] || TAB_THEMES.books;
-      const r = document.documentElement.style;
-      r.setProperty('--tab-bg', t.bg); r.setProperty('--tab-accent', t.accent); r.setProperty('--tab-accent-2', t.accent2);
-      r.setProperty('--tab-pill-bg', t.pillBg); r.setProperty('--tab-pill-border', t.pillBorder); r.setProperty('--tab-pill-text', t.pillText);
-    }
     function toast(msg) {
-      const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block';
-      clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2600);
+    }
+    function switchProfile() {
+      const val = (document.getElementById('profileInput').value || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      profileId = val || 'student_1'; user = loadUser();
+      document.getElementById('activeProfile').textContent = profileId;
+      document.getElementById('examSelect').value = user.exam;
+      toast('Profile: ' + profileId); render();
     }
     function toggleLang() { user.lang = user.lang === 'EN' ? 'HI' : 'EN'; saveUser(); render(); }
+    function toggleAdmin() { isAdmin = !isAdmin; document.getElementById('adminBtn').textContent = isAdmin ? 'Admin ON' : 'Admin OFF'; render(); }
     document.getElementById('examSelect').addEventListener('change', (e) => { user.exam = e.target.value; bookCat = 'ALL'; subjectFilter = 'ALL'; saveUser(); render(); });
 
     function renderNav() {
-      const tabs = isAdmin ? [...BASE_TABS, ['admin', 'Yash Admin', 'एडमिन पैनल']] : BASE_TABS;
       const cnt = (user.bookmarks || []).length + (user.mistakes || []).length;
-      document.getElementById('navTabs').innerHTML = tabs.map(([id, en, hi]) =>
-        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${escapeHtml(user.lang === 'HI' ? hi : en)}${id === 'revision' ? ` (${cnt})` : ''}</button>`
+      document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) =>
+        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}${id === 'revision' ? ` (${cnt})` : ''}</button>`
       ).join('');
     }
 
     function formatNotesHtml(content) {
-      const lines = String(content || '').split('\n').map(l => l.trim()).filter(Boolean).flatMap(l => l.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean));
+      const lines = String(content || '').split('\n').map(l => l.trim()).filter(Boolean);
       return `<div class="note-list">${lines.map(line => {
         const idx = line.indexOf(':');
-        return idx > 0 && idx < 34
-          ? `<div class="note-line"><span class="note-key">${escapeHtml(line.slice(0, idx + 1))}</span>${escapeHtml(line.slice(idx + 1).trim())}</div>`
-          : `<div class="note-line">${escapeHtml(line)}</div>`;
+        if (idx > 0 && idx < 38) {
+          const k = line.slice(0, idx + 1);
+          const rest = line.slice(idx + 1).trim();
+          return `<div class="note-item"><span class="note-key">${k}</span>${rest}</div>`;
+        }
+        return `<div class="note-item">${line}</div>`;
       }).join('')}</div>`;
     }
 
@@ -399,83 +289,124 @@
       user.bookmarks = user.bookmarks.includes(qid) ? user.bookmarks.filter(x => x !== qid) : [...user.bookmarks, qid];
       saveUser(); toast('Updated bookmarks'); render();
     }
-    function pickOption(qid, oi) {
-      const q = allPyqs().find(x => x.id === qid); if (!q) return;
+    function pickOption(q, oi) {
       user.answers = user.answers || {}; user.mistakes = user.mistakes || [];
       user.answers[q.id] = oi;
-      if (oi !== q.ans) { if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id); toast('Added to Mistakes'); }
+      if (oi !== q.ans) { if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id); toast('Wrong — added to Mistakes'); }
       else { user.mistakes = user.mistakes.filter(x => x !== q.id); toast('Correct!'); }
       saveUser(); render();
     }
     function clearMistake(qid) { user.mistakes = (user.mistakes || []).filter(x => x !== qid); saveUser(); render(); }
-    function updateTypingCount(val) { user.typingText = val; saveUser(); const el = document.getElementById('typingWordCount'); if (el) el.textContent = val.trim().split(/\s+/).filter(Boolean).length + ' words'; }
 
-    function renderQuestionCard(q, idx, showRemove) {
+    function renderQuestionCard(q, idx, showRemoveMistake) {
       const picked = (user.answers || {})[q.id], hasPicked = picked !== undefined;
       const isBm = (user.bookmarks || []).includes(q.id), isMk = (user.mistakes || []).includes(q.id);
       return `<div class="card">
         <div class="qhead">
-          <div><span class="pill">${escapeHtml(q.subject)} •${escapeHtml(q.year)} • ${escapeHtml(q.tag)}</span>${isMk ? ' <span class="pill">Mistake</span>' : ''}</div>
+          <div><span class="pill">${q.subject} • ${q.year} • ${q.tag}</span>${isMk ? ' <span class="pill">Mistake</span>' : ''}</div>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-bm ${isBm ? 'active' : ''}" onclick="toggleBookmark('${escapeHtml(q.id)}')">${isBm ? '★ Bookmarked' : '☆ Bookmark'}</button>
-            ${showRemove && isMk ? `<button class="btn btn-light" onclick="clearMistake('${escapeHtml(q.id)}')">Revised</button>` : ''}
+            <button class="btn btn-bm ${isBm ? 'active' : ''}" onclick="toggleBookmark('${q.id}')">${isBm ? '★ Bookmarked' : '☆ Bookmark'}</button>
+            ${showRemoveMistake && isMk ? `<button class="btn btn-light" onclick="clearMistake('${q.id}')">Mark Revised</button>` : ''}
           </div>
         </div>
-        <p style="font-weight:700;margin:10px 0 6px;font-size:15.5px">${idx + 1}. ${escapeHtml(q.q)}</p>${q.opts.map((o, oi) => `<button class="opt ${hasPicked ? (oi === q.ans ? 'right' : (oi === picked ? 'wrong' : '')) : ''}" onclick="pickOption('${escapeHtml(q.id)}',${oi})">${escapeHtml(o)}</button>`).join('')}
-        ${hasPicked ? `<div class="exp"><strong>${picked === q.ans ? '✓ Correct' : '✕ Wrong'} — Answer:</strong> ${escapeHtml(q.opts[q.ans])}<br/><strong>Explanation:</strong> ${escapeHtml(q.exp)}</div>` : ''}
+        <p style="font-weight:700;margin:10px 0 6px;font-size:15px">${idx + 1}. ${q.q}</p>
+        ${q.opts.map((o, oi) => {
+          let cls = 'opt';
+          if (hasPicked) cls += oi === q.ans ? ' right' : (oi === picked ? ' wrong' : '');
+          return `<button class="${cls}" onclick="pickOption(allPyqs().find(x=>x.id==='${q.id}'),${oi})">${o}</button>`;
+        }).join('')}
+        ${hasPicked ? `<div class="exp"><strong>${picked === q.ans ? '✓ Correct' : '✕ Wrong'} — Answer:</strong> ${q.opts[q.ans]}<br/><strong>Explanation:</strong> ${q.exp}</div>` : ''}
       </div>`;
     }
 
     function render() {
-      applyTabTheme(); renderNav();
+      renderNav();
       const hi = user.lang === 'HI', meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
+      document.getElementById('lblProfile').textContent = hi ? 'प्रोफ़ाइल' : 'Profile';
+      document.getElementById('lblTarget').textContent = hi ? 'सक्रिय लक्ष्य' : 'Active Target';
+      document.getElementById('lblMarking').textContent = hi ? 'मार्किंग स्कीम' : 'Marking Scheme';
+      document.getElementById('lblAlerts').textContent = hi ? 'लाइव अलर्ट' : 'Live Alerts';
+      document.getElementById('lblBooks').textContent = hi ? 'किताबें' : 'Books Ready';
+      document.getElementById('langBtn').textContent = hi ? 'HI (EN)' : 'EN (HI)';
       document.getElementById('heroExam').textContent = meta.label;
       document.getElementById('heroMarking').textContent = meta.marking;
-      const books = allBooks().filter(b => isAdmin || b.exam === user.exam || b.exam === 'ALL');
-      const alerts = allNotifs().filter(n => isAdmin || n.exam === user.exam || n.exam === 'ALL');
-      document.getElementById('kpiAlerts').textContent = alerts.length;
-      document.getElementById('kpiBooks').textContent = books.length;
-      const v = document.getElementById('view');
 
+      const books = allBooks().filter(b => isAdmin || b.exam === user.exam);
+      document.getElementById('kpiAlerts').textContent = NOTIFS.filter(n => isAdmin || n.exam === user.exam).length;
+      document.getElementById('kpiBooks').textContent = books.length;
+
+      const v = document.getElementById('view');
       if (activeTab === 'books') {
         const cats = ['ALL', ...Array.from(new Set(books.map(b => b.category || 'Notes')))];
-        if (!cats.includes(bookCat)) bookCat = 'ALL';
         const filtered = books.filter(b => bookCat === 'ALL' || (b.category || 'Notes') === bookCat);
-        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-accent' : 'btn-light'}" onclick="bookCat='${escapeHtml(c)}';render();">${escapeHtml(c)}</button>`).join('')}</div>
-          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${escapeHtml(b.category || b.exam)}</span><h3 style="margin:10px 0 6px;font-size:18px">${escapeHtml(b.title)}</h3>${formatNotesHtml(b.content)}</div>`).join('')}</div>`;
+        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-grad' : 'btn-light'}" onclick="bookCat='${c}';render();">${c}</button>`).join('')}</div>
+          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${b.category || b.exam}</span><h3 style="margin:10px 0 6px;font-size:18px">${b.title}</h3>${formatNotesHtml(b.content)}</div>`).join('')}</div>`;
       } else if (activeTab === 'pyq') {
-        const pool = allPyqs().filter(q => isAdmin || q.exam === user.exam);
-        const subs = ['ALL', ...Array.from(new Set(pool.map(q => q.subject)))];
-        if (!subs.includes(subjectFilter)) subjectFilter = 'ALL';
-        const filtered = pool.filter(q => subjectFilter === 'ALL' || q.subject === subjectFilter);
-        let att = 0, cor = 0, wrg = 0, sc = 0;
-        filtered.forEach(q => { const p = (user.answers || {})[q.id]; if (p !== undefined) { att++; if (p === q.ans) { cor++; sc += meta.pos; } else { wrg++; sc -= meta.neg; } } });
-        v.innerHTML = `<div class="score-strip">
-          <div class="score-box"><small>Score</small><strong>${Number(sc.toFixed(2))}</strong></div>
-          <div class="score-box"><small>Attempted</small><strong>${att}/${filtered.length}</strong></div>
-          <div class="score-box"><small>Correct/Wrong</small><strong>${cor}/${wrg}</strong></div>
-          <div class="score-box"><small>Accuracy</small><strong>${att ? Math.round((cor / att) * 100) : 0}%</strong></div>
-        </div>
-        <div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-accent' : 'btn-light'}" onclick="subjectFilter='${escapeHtml(s)}';render();">${escapeHtml(s)}</button>`).join('')}</div>
-        ${filtered.map((q, i) => renderQuestionCard(q, i, false)).join('')}`;
+        const pool = allPyqs().filter(q => (isAdmin || q.exam === user.exam) && (subjectFilter === 'ALL' || q.subject === subjectFilter));
+        const subs = ['ALL', ...Array.from(new Set(allPyqs().map(q => q.subject)))];
+        v.innerHTML = `<div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-grad' : 'btn-light'}" onclick="subjectFilter='${s}';render();">${s}</button>`).join('')}</div>
+          ${pool.map((q, i) => renderQuestionCard(q, i, false)).join('')}`;
       } else if (activeTab === 'revision') {
         const bm = user.bookmarks || [], mk = user.mistakes || [];
         const ids = revFilter === 'BOOKMARKS' ? bm : revFilter === 'MISTAKES' ? mk : Array.from(new Set([...bm, ...mk]));
         const items = allPyqs().filter(q => ids.includes(q.id));
         v.innerHTML = `<div class="toolbar">
-          <button class="btn ${revFilter === 'ALL' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='ALL';render()">All (${ids.length})</button>
-          <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bm.length})</button>
-          <button class="btn ${revFilter === 'MISTAKES' ? 'btn-accent' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mk.length})</button>
+          <button class="btn ${revFilter === 'ALL' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='ALL';render()">All (${ids.length})</button>
+          <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bm.length})</button>
+          <button class="btn ${revFilter === 'MISTAKES' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mk.length})</button>
         </div>${items.map((q, i) => renderQuestionCard(q, i, true)).join('') || '<div class="card">No saved items yet.</div>'}`;
       } else if (activeTab === 'alerts') {
-        v.innerHTML = `<div class="grid">${alerts.map(n => `<div class="card"><span class="pill">${escapeHtml(n.exam)}</span><h3 style="margin:10px 0 6px">${escapeHtml(n.title)}</h3><p>${escapeHtml(n.summary)}</p><a href="${escapeHtml(n.link)}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
+        v.innerHTML = `<div class="grid">${NOTIFS.map(n => `<div class="card"><span class="pill">${n.exam}</span><h3 style="margin:10px 0 6px">${n.title}</h3><p>${n.summary}</p><a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
       } else if (activeTab === 'syllabus') {
         const list = user.syllabus[user.exam] || [];
         const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
-        v.innerHTML = `<div class="card"><strong>${escapeHtml(meta.label)} (${pct}%)</strong><div class="bar"><div style="width:${pct}\%"></div></div>${list.map(s => `<label class="row"><span class="${s.done ? 'done' : ''}">${escapeHtml(s.topic)}</span><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${escapeHtml(s.id)}')" /></label>`).join('')}</div>`;
+        v.innerHTML = `<div class="card"><strong>${meta.label} Syllabus (${pct}%)</strong><div class="bar"><div style="width:${pct}%"></div></div>${list.map(s => `<label class="row"><span class="${s.done ? 'done' : ''}">${s.topic}</span><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${s.id}')" /></label>`).join('')}</div>`;
       } else if (activeTab === 'plan') {
-        v.innerHTML = `<div class="card"><h3>Daily Timetable</h3>${user.timetable.map(t => `<label class="row"><span class="${t.done ? 'done' : ''}">${escapeHtml(t.task)}</span><span class="mono">${escapeHtml(t.slot)} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${escapeHtml(t.id)}')" /></span></label>`).join('')}</div>`;
+        v.innerHTML = `<div class="card"><h3>Daily Timetable</h3>${user.timetable.map(t => `<label class="row"><span class="${t.done ? 'done' : ''}">${t.task}</span><span class="mono">${t.slot} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${t.id}')" /></span></label>`).join('')}</div>`;
       } else if (activeTab === 'mains') {
-        const words = (user.typingText || '').trim().split(/\s+/).filter(Boolean).length;
-        v.innerHTML = `<div class="grid">
-          <div class="card"><h3>Mains Draft</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${escapeHtml(user.mainsDraft
+        v.innerHTML = `<div class="grid"><div class="card"><h3>Mains Draft</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea></div><div class="card"><h3>Typing Practice</h3><textarea rows="6" class="mono" oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea></div></div>`;
+      } else if (activeTab === 'vault') {
+        v.innerHTML = `<div class="card"><h3>Docs &amp; Privacy Scanner</h3><div class="grid" style="margin-bottom:10px"><input type="text" id="dName" placeholder="Title" /><input type="text" id="dNote" placeholder="Note" /></div><button class="btn btn-grad" onclick="tryAddDoc()">Register Doc</button>${pendingDoc ? `<div class="warn">Warning: ${pendingDoc.flags.join(', ')}. <button class="btn btn-grad" onclick="confirmDoc()">Confirm</button></div>` : ''}<div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono">${d.id}</span></div>`).join('')}</div></div>`;
+      } else if (activeTab === 'backup') {
+        v.innerHTML = `<div class="card"><h3>JSON Backup, Bulk Import &amp; Restore (${profileId})</h3><div class="toolbar"><button class="btn btn-light" onclick="exportJson()">Export Profile</button><button class="btn btn-grad" onclick="bulkMergeJson()">Bulk Merge Books/PYQs</button><button class="btn btn-light" onclick="restoreJson()">Restore Profile</button></div><textarea id="bJson" rows="9" class="mono" placeholder='{"books":[],"pyqs":[]}'></textarea></div>`;
+      }
+    }
+
+    function toggleSyl(id) { user.syllabus[user.exam] = user.syllabus[user.exam].map(s => s.id === id ? { ...s, done: !s.done } : s); saveUser(); render(); }
+    function toggleTime(id) { user.timetable = user.timetable.map(t => t.id === id ? { ...t, done: !t.done } : t); saveUser(); render(); }
+    function scanSensitive(text) {
+      const flags = [];
+      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email');
+      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Numeric ID');
+      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Keyword');
+      return flags;
+    }
+    function tryAddDoc() {
+      const name = document.getElementById('dName').value.trim(), note = document.getElementById('dNote').value.trim();
+      if (!name) return;
+      const flags = scanSensitive(name + ' ' + note);
+      const doc = { id: 'doc_' + Date.now(), name, note, exam: user.exam };
+      if (flags.length) { pendingDoc = { doc, flags }; render(); } else { user.vaultDocs.unshift(doc); saveUser(); toast('Saved'); render(); }
+    }
+    function confirmDoc() { if (pendingDoc) { user.vaultDocs.unshift(pendingDoc.doc); pendingDoc = null; saveUser(); toast('Saved'); render(); } }
+    function exportJson() { document.getElementById('bJson').value = JSON.stringify({ profileId, data: user }, null, 2); toast('Exported'); }
+    function bulkMergeJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('bJson').value);
+        let addedB = 0, addedQ = 0;
+        if (Array.isArray(parsed.books)) { user.extraBooks = [...(user.extraBooks || []), ...parsed.books.map((b, i) => ({ exam: 'SSC CGL Mains', id: 'eb_' + Date.now() + '_' + i, ...b }))]; addedB = parsed.books.length; }
+        if (Array.isArray(parsed.pyqs)) { user.extraPyqs = [...(user.extraPyqs || []), ...parsed.pyqs.map((q, i) => ({ exam: 'SSC CGL Mains', year: '2026', subject: 'Vocab', tag: 'Bulk', id: 'eq_' + Date.now() + '_' + i, ...q }))]; addedQ = parsed.pyqs.length; }
+        saveUser(); toast(`Merged ${addedB} books, ${addedQ} PYQs`); render();
+      } catch (e) { toast('Invalid JSON'); }
+    }
+    function restoreJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('bJson').value);
+        if (parsed && parsed.data) { user = Object.assign(JSON.parse(JSON.stringify(DEFAULT_USER)), parsed.data); saveUser(); toast('Restored'); render(); }
+      } catch (e) { toast('Invalid JSON'); }
+    }
+
+    render();
+  </script>
+</body>
+</html>
