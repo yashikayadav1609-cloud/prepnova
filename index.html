@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,55 +6,117 @@ HTML
   <title>PREPNOVA — Command Center</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #faf8f5; color: #18181b; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Noto Sans Devanagari", Roboto, sans-serif;
+      background: linear-gradient(160deg, #eff6ff 0%, #fdf2f8 48%, #fff1f2 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    header { background: #0b0b0d; color: #fff; border-bottom: 3px solid #e11d2e; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 18px; }
-    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #27272a; padding-bottom: 12px; }
+
+    /* Reference-inspired Light Blue -> Pink -> Red Gradient Header */
+    header {
+      background: linear-gradient(115deg, #1d4ed8 0%, #38bdf8 26%, #c026d3 60%, #ec4899 80%, #ef4444 100%);
+      color: #fff;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 30px rgba(30, 58, 138, 0.16);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 18px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25); padding-bottom: 12px;
+    }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ef233c, #b91c1c); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
-    .brand-name { font-weight: 900; font-size: 18px; letter-spacing: .5px; }
-    .brand-name span { color: #ef4444; }
-    .sub { font-size: 11px; color: #a1a1aa; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.32); border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px;
+      backdrop-filter: blur(6px);
+    }
+    .brand-name { font-weight: 800; font-size: 19px; letter-spacing: .4px; }
+    .brand-name span { color: #ffe4e6; }
+    .sub { font-size: 12px; color: rgba(255, 255, 255, 0.92); }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    select, input[type="text"], textarea { font-family: inherit; font-size: 13px; border-radius: 8px; border: 1px solid #d4d4d8; padding: 8px 10px; }
-    header select, header input { background: #16161a; border-color: #3f3f46; color: #fff; }
-    .btn { cursor: pointer; border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; }
-    .btn-red { background: #e11d2e; color: #fff; }
-    .btn-dark { background: #27272a; color: #fff; border: 1px solid #3f3f46; }
-    .btn-light { background: #fff; color: #18181b; border: 1px solid #d4d4d8; }
-    .btn-bm { background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; }
-    .btn-bm.active { background: #ea580c; color: #fff; border-color: #ea580c; }
-    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 8px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #2a1215; border: 1px solid #7f1d1d; color: #f87171; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-    h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; }
-    h1 span { color: #ef4444; }
+    select, input[type="text"], textarea {
+      font-family: inherit; font-size: 13.5px; border-radius: 10px;
+      border: 1px solid #cbd5e1; padding: 8px 11px; background: #fff; color: #0f172a;
+    }
+    header select, header input {
+      background: rgba(15, 23, 42, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #fff;
+    }
+    header select option { color: #0f172a; background: #fff; }
+
+    .btn { cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; transition: transform .12s ease, opacity .12s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-grad { background: linear-gradient(90deg, #0284c7 0%, #db2777 55%, #e11d48 100%); color: #fff; }
+    .btn-glass { background: rgba(15, 23, 42, 0.32); color: #fff; border: 1px solid rgba(255, 255, 255, 0.42); }
+    .btn-light { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-bm { background: #fdf2f8; color: #9d174d; border: 1px solid #f9a8d4; }
+    .btn-bm.active { background: #db2777; color: #fff; border-color: #db2777; }
+
+    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 10px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    }
+    h1 { margin: 8px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.3px; }
     .kpis { display: flex; gap: 10px; }
-    .kpi { background: #16161a; border: 1px solid #27272a; border-radius: 10px; padding: 10px 16px; min-width: 110px; }
-    .kpi small { display: block; font-size: 10px; color: #a1a1aa; text-transform: uppercase; font-weight: 700; }
-    .kpi strong { font-size: 22px; font-weight: 900; }
+    .kpi {
+      background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px; padding: 10px 16px; min-width: 112px; backdrop-filter: blur(6px);
+    }
+    .kpi small { display: block; font-size: 10.5px; color: rgba(255, 255, 255, 0.88); text-transform: uppercase; font-weight: 700; }
+    .kpi strong { font-size: 22px; font-weight: 800; }
+
     nav { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
-    nav button { background: transparent; color: #d4d4d8; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    nav button.active { background: #e11d2e; color: #fff; }
-    nav button:hover:not(.active) { background: #27272a; color: #fff; }
-    main { max-width: 1120px; margin: 0 auto; padding: 20px 18px 40px; }
-    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #f4f4f5; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 700; }
-    .toast { background: #18181b; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
-    .bar { width: 100%; height: 10px; background: #f4f4f5; border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .bar > div { height: 100%; background: #e11d2e; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e7e5e4; border-radius: 10px; margin-bottom: 8px; }
-    .done { text-decoration: line-through; color: #a1a1aa; }
+    nav button {
+      background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    nav button.active { background: #fff; color: #be185d; border-color: #fff; }
+    nav button:hover:not(.active) { background: rgba(255, 255, 255, 0.28); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 22px 18px 44px; }
+    .card {
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #e2e8f0;
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: linear-gradient(90deg, #e0f2fe, #fce7f3); border: 1px solid #f9a8d4;
+      color: #9d174d; font-size: 11.5px; font-weight: 700;
+    }
+    .toast {
+      background: linear-gradient(90deg, #0369a1, #be185d); color: #fff;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      margin-bottom: 12px; display: none;
+    }
+    .bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899, #ef4444); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; background: #fff; }
+    .done { text-decoration: line-through; color: #94a3b8; }
     textarea { width: 100%; }
-    .opt { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #d4d4d8; background: #faf8f5; cursor: pointer; font-size: 13px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-size: 13.5px; }
     .opt.right { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
     .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .exp { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border-left: 3px solid #e11d2e; font-size: 12.5px; color: #1e293b; line-height: 1.45; }
+    .exp { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fdf2f8; border-left: 4px solid #ec4899; font-size: 13px; color: #1e293b; line-height: 1.5; }
     .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 13px; color: #78350f; }
-    pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e5e4; padding: 12px; border-radius: 10px; font-size: 13px; margin: 8px 0 0; line-height: 1.55; max-height: 360px; overflow: auto; }
-    a { color: #e11d2e; font-weight: 700; text-decoration: none; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+
+    /* Clean Structured Notes Layout (replaces cramped monospace <pre>) */
+    .note-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .note-item {
+      padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(224,242,254,0.45), rgba(252,231,243,0.45));
+      border: 1px solid #e2e8f0; font-size: 13.5px; line-height: 1.55; color: #1e293b;
+    }
+    .note-key { font-weight: 800; color: #0369a1; margin-right: 4px; }
+
+    a { color: #be185d; font-weight: 700; text-decoration: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 14px; }
     .qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
@@ -67,7 +128,7 @@ HTML
           <div class="logo">P</div>
           <div>
             <div class="brand-name">PREP<span>NOVA</span></div>
-            <div class="sub">Zero-CDN Build • <span id="lblProfile">Profile</span>: <span id="activeProfile" class="mono">student_1</span></div>
+            <div class="sub"><span id="lblProfile">Profile</span>: <span id="activeProfile" class="mono">student_1</span></div>
           </div>
         </div>
         <div class="controls">
@@ -78,20 +139,20 @@ HTML
             <option value="JEE">JEE (+4 / -1)</option>
           </select>
           <input type="text" id="profileInput" value="student_1" style="width:105px" />
-          <button class="btn btn-dark" onclick="switchProfile()">Switch</button>
-          <button class="btn btn-dark" id="langBtn" onclick="toggleLang()">EN / HI</button>
-          <button class="btn btn-dark" id="adminBtn" onclick="toggleAdmin()">Admin OFF</button>
+          <button class="btn btn-glass" onclick="switchProfile()">Switch</button>
+          <button class="btn btn-glass" id="langBtn" onclick="toggleLang()">EN / HI</button>
+          <button class="btn btn-glass" id="adminBtn" onclick="toggleAdmin()">Admin OFF</button>
         </div>
       </div>
 
       <div class="hero">
         <div>
           <span class="badge" id="lblTarget">Active Target</span>
-          <h1><span id="heroExam" style="color:#fff">SSC CGL Mains</span> <span>Command Center</span></h1>
-          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • Vocab PDFs + Instant Answer + Revision Hub</div>
+          <h1><span id="heroExam">SSC CGL Mains</span> Command Center</h1>
+          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking">+3 / -1</strong> • Clean Notes Reader + Instant Quiz + Revision Hub</div>
         </div>
         <div class="kpis">
-          <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts" style="color:#ef4444">0</strong></div>
+          <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts">0</strong></div>
           <div class="kpi"><small id="lblBooks">Books Ready</small><strong id="kpiBooks">0</strong></div>
         </div>
       </div>
@@ -114,78 +175,44 @@ HTML
     };
 
     const NOTIFS = [
-      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II Pattern (Maths 30 + Reasoning 30 + English 45)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking in Section-I & II. Vocab PDFs & PYQs loaded.' }
+      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II Pattern (Maths 30 + Reasoning 30 + English 45)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking in Section-I & II. Vocab PDFs, Science & PYQs loaded.' }
     ];
 
     const BOOKS = [
       {
+        id: 'b_science', exam: 'SSC CGL Mains', category: 'Science',
+        title: 'JM Express Science - Quick Revision',
+        content:
+          'CELL: Ribosome (protein factory), Chloroplast (kitchen), Mitochondria (ATP powerhouse), Lysosome (suicide bag), Golgi (traffic police), ER (protein/lipid).\n' +
+          'DISCOVERIES: Nucleus - Robert Brown (1831) | DNA - Friedrich Miescher (1869) | Double-helix - Watson & Crick (1953).\n' +
+          'HORMONES: Estrogen, Progesterone, Prolactin, Testosterone, Insulin | Plant: Auxin, Gibberellin, Cytokinin, ABA.\n' +
+          'VITAMINS: A (Night blindness), B1 (Beri-beri), B3 (Pellagra), C (Scurvy), D (Rickets), E (Fertility), K (Clotting).\n' +
+          'HEART CHAMBERS: Fish 2, Amphibians 3, Reptiles 3 (Crocodile 4), Birds 4, Mammals 4.\n' +
+          'CHEMISTRY: Blue vitriol (CuSO4), Washing soda (Na2CO3), Gypsum (CaSO4.2H2O), Laughing gas (N2O), Slaked lime (Ca(OH)2).\n' +
+          'PHYSICS: Newton F=ma | EM Waves: Radio > Microwave > IR > Visible > UV > X-rays > Gamma | Convex: Hypermetropia, Concave: Myopia.'
+      },
+      {
+        id: 'b_ca', exam: 'SSC CGL Mains', category: 'Current Affairs',
+        title: 'UP-Prelims-26 Current Revision',
+        content:
+          'AWARDS: International Booker 2026 - Taiwan Travelogue | Padma 2026 - 131 total (N. Rajam Padma Vibhushan) | Oscars 98th - One Battle after Another.\n' +
+          'SUMMITS 2026: WEF 56th (Davos), BRICS 18th (New Delhi), SCO 26th (Bishkek), G7 52nd (France), G20 21st (Miami), COP31 (Antalya).\n' +
+          'HERITAGE & RAMSAR: Sarnath (45th UNESCO site, Jul 2026) | 103 Ramsar sites (Nov 2026) | Census 2027 (digital + self-enumeration).\n' +
+          'UP BUDGET 2026-27: Rs 9,12,696.35 crore; GSDP est. Rs 39,75,500 crore.'
+      },
+      {
         id: 'b_phrasal', exam: 'SSC CGL Mains', category: 'Phrasal Verbs',
-        title: '200 Most Repeated Phrasal Verbs (Inspector Baba)',
+        title: '200 Most Repeated Phrasal Verbs (Starter)',
         content:
-          '1. Account for — Explain reason / answer for\n2. Add up — Make sense / be consistent\n3. Add up to — Amount to a total\n4. Admit of — Allow room for exceptions\n5. Agree with / on / to — Person / terms / proposal\n6. Ask after — Enquire about health\n7. Back out — Withdraw from agreement\n8. Bank upon / Count on — Rely on\n9. Bear out — Confirm / prove true\n10. Break down — Stop working / lose emotional control\n11. Break out — Start suddenly (disease/war/fire)\n12. Bring about — Cause to happen\n13. Call off — Cancel\n14. Carry out — Complete / fulfill\n15. Come across — Meet by chance\n16. Cope with — Manage difficulty\n17. Do away with — Abolish\n18. Get over — Recover / overcome\n19. Give in — Surrender\n20. Look into — Investigate\n21. Put off — Postpone\n22. Put up with — Tolerate\n23. Run into — Meet by chance / face trouble\n24. Set aside — Reject / annul\n25. Turn down — Reject offer'
-      },
-      {
-        id: 'b_prepositions', exam: 'SSC CGL Mains', category: 'Fixed Prepositions',
-        title: 'Top 250 Fixed Prepositions (Inspector Baba)',
-        content:
-          '• Adept / Good / Aim / Alarmed / Amazed / Glare / Stare + AT\n• Abide + BY\n• Apply / Bound / Compensate / Grateful / Responsible + FOR\n• Abstain / Debar / Desist / Deter / Exempt / Refrain + FROM\n• Abound / Believe / Deal (trade) / Indulge + IN\n• Accuse / Acquit / Aware / Bereft / Deprive / Guilty / Jealous / Paucity + OF\n• Act / Bent / Insist / Keen / Rely + ON/UPON\n• Accede / Access / Accustomed / Addicted / Averse / Conducive / Detrimental / Junior / Senior / Prefer + TO\n• Accord / Acquaint / Angry (person) / Comply / Consistent / Deal (handle) / Replete + WITH'
-      },
-      {
-        id: 'b_spellings', exam: 'SSC CGL Mains', category: 'Spellings',
-        title: 'Top 400 Confusing Spellings (Inspector Baba)',
-        content:
-          '• Accommodate, Acquisition, Acquiesce, Amateur, Aneurysm, Annihilate\n• Bellwether, Benevolent, Bureaucracy, Camaraderie, Camouflage, Cemetery\n• Connoisseur, Conscientious, Corroborate, Counterfeit, Desiccate, Diarrhoea\n• Embarrassment, Embezzlement, Entrepreneur, Epiphany, Etiquette, Exaggerate\n• Floccinaucinihilipilification, Fluorescent, Foreign, Guarantee, Haemorrhage\n• Hierarchy, Idiosyncrasy, Indispensable, Liaison, Lieutenant, Machiavellian\n• Maintenance, Manoeuvre, Millennium, Minuscule, Miscellaneous, Mischievous\n• Ombudsman, Omelette, Questionnaire, Quintessential, Rendezvous, Surveillance\n• Sycophant, Vacuum, Veterinarian, Vicissitude, Xenophobia'
-      },
-      {
-        id: 'b_idioms', exam: 'SSC CGL Mains', category: 'Idioms',
-        title: 'Top 450 Idioms & Phrases (Inspector Baba)',
-        content:
-          '• Bite the bullet — Face tough situation bravely\n• Bolt from the blue — Sudden unexpected event\n• Burn one’s boats — Eliminate return options\n• By and large — In general / overall\n• Call it a day — Stop working\n• Catch-22 — No-win trap\n• Cut the mustard — Meet expectations\n• Damp squib — Disappointing result\n• Hit the nail on the head — Be exactly right\n• Hold one’s horses — Be patient\n• In black and white — In writing\n• Let sleeping dogs lie — Avoid reopening old trouble\n• Nip in the bud — Stop at the start\n• On the fence — Undecided\n• Pull someone’s leg — Tease playfully\n• Spill the beans — Reveal secret\n• Throw in the towel — Surrender\n• Under the weather — Slightly unwell'
-      },
-      {
-        id: 'b_ows', exam: 'SSC CGL Mains', category: 'OWS',
-        title: 'Top 550 One-Word Substitutions (Inspector Baba)',
-        content:
-          '• Limerick — 5-line humorous poem\n• Pariah — Socially excluded person\n• Menagerie — Place for wild animals\n• Glossophobia — Fear of public speaking\n• Clique — Exclusive small group\n• Dilettante — Dabbler in arts/science\n• Perfidy — Deliberate breach of faith\n• Martinet — Strict disciplinarian\n• Antediluvian — Extremely old-fashioned\n• Ennui — Mental weariness / boredom\n• Ombudsman — Complaint investigator\n• Extempore — Speech without preparation\n• Panacea — Cure-all\n• Ephemeral — Short-lived\n• Iconoclast — Attacker of cherished beliefs\n• Plagiarism — Copying others’ work\n• Philanthropist — Lover of mankind\n• Somnambulist — Sleepwalker'
-      },
-      {
-        id: 'b_syno_anto', exam: 'SSC CGL Mains', category: 'Synonyms & Antonyms',
-        title: 'Top 700 Synonyms & Antonyms (Inspector Baba)',
-        content:
-          '• Abrogate — Repeal/Revoke | Ant: Enact/Ratify\n• Abominable — Detestable | Ant: Delightful\n• Abstinence — Self-denial | Ant: Indulgence\n• Acquit — Exonerate | Ant: Convict\n• Alleviate — Soothe/Mitigate | Ant: Aggravate\n• Assiduous — Diligent | Ant: Lazy/Idle\n• Austere — Stern/Strict | Ant: Lenient\n• Candid — Frank/Honest | Ant: Deceitful\n• Clandestine — Secret/Covert | Ant: Overt/Open\n• Cogent — Persuasive | Ant: Unconvincing\n• Conspicuous — Noticeable | Ant: Obscure\n• Contrite — Remorseful | Ant: Impenitent\n• Ephemeral — Transient | Ant: Permanent\n• Fastidious — Meticulous | Ant: Lax\n• Garrulous — Talkative | Ant: Taciturn\n• Insidious — Treacherous | Ant: Sincere\n• Pernicious — Harmful | Ant: Beneficial\n• Sagacious — Wise | Ant: Foolish'
-      },
-      {
-        id: 'b_homonyms', exam: 'SSC CGL Mains', category: 'Homonyms',
-        title: 'Important Homonyms & Homophones (Inspector Baba)',
-        content:
-          '• Wrack (destruction) vs Rack (frame/shelf)\n• Haphazard (random) vs Hazard (danger)\n• Crew (team) vs Cruise (voyage)\n• Decent (respectable) vs Descent (going down) vs Dissent (disagreement)\n• Soar (rise steeply) vs Sore (painful)\n• Cite (quote) vs Site (location) vs Sight (vision)\n• Flair (talent) vs Flare (burst/flame)\n• Excess (extra) vs Access (entry)\n• Former (first of two) vs Latter (second of two)\n• Farther (distance) vs Further (additional)\n• Extant (existing) vs Extinct (wiped out)'
-      },
-      {
-        id: 'b_math_formulas', exam: 'SSC CGL Mains', category: 'Maths',
-        title: 'Maths Formula Vault (Algebra, Trig & Geometry)',
-        content:
-          '• x + 1/x = k → x³ + 1/x³ = k³ - 3k\n• sin²θ + cos²θ = 1; sec²θ - tan²θ = 1\n• Successive % = a + b + ab/100'
-      },
-      {
-        id: 'b_reasoning_tricks', exam: 'SSC CGL Mains', category: 'Reasoning',
-        title: 'Reasoning Rapid Tricks',
-        content:
-          '• EJOTY (5,10,15,20,25) & opposite pairs\n• Series check: diff → 2nd diff → ratio → cubes ± n'
+          '1. Account for - Explain reason / answer for\n2. Add up - Make sense / be consistent\n3. Call off - Cancel\n4. Carry out - Complete / fulfill\n5. Come across - Meet by chance\n6. Cope with - Manage difficulty\n7. Get over - Recover / overcome\n8. Look into - Investigate\n9. Put off - Postpone\n10. Turn down - Reject offer'
       }
     ];
 
     const PYQS = [
-      { id: 'h1', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "_____ record-keeping made it difficult for the agency to keep track of its clients."', opts: ['Hazard', 'Haphazard', 'Hazarded', 'Hazardous'], ans: 1, exp: 'Haphazard means random, unorganized, or unplanned.' },
-      { id: 'h2', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "Sunita always wears _____ clothes."', opts: ['dissent', 'descent', 'decent', 'distant'], ans: 2, exp: 'Decent means respectable or appropriate.' },
-      { id: 'h3', year: '2024', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "The cost of living continued to _____."', opts: ['Sour', 'Soar', 'Shore', 'Sore'], ans: 1, exp: 'Soar means to ascend or rise steeply.' },
-      { id: 'h4', year: '2024', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "Between Raima and Saima, the former is intelligent, while the _____ is beautiful."', opts: ['Letter', 'Later', 'Latter', 'Late'], ans: 2, exp: 'Latter refers to the second of two people or things mentioned.' },
-      { id: 'p1', year: '2025', subject: 'Phrasal Verbs', exam: 'SSC CGL Mains', tag: '200 Phrasal Verbs', q: '"Account for" means:', opts: ['Ignore completely', 'Explain the reason for / answer for', 'Cancel a meeting', 'Postpone work'], ans: 1, exp: 'Account for = to explain the reason or be responsible for something.' },
-      { id: 'p2', year: '2024', subject: 'Fixed Prepositions', exam: 'SSC CGL Mains', tag: 'Top 250 Prep.', q: 'Which preposition fits: "This rule admits _____ no exceptions."', opts: ['of', 'to', 'with', 'for'], ans: 0, exp: 'Admit of = allow room for exceptions or doubt.' },
-      { id: 'i1', year: '2025', subject: 'Idioms', exam: 'SSC CGL Mains', tag: 'Top 450 Idioms', q: '"Bite the bullet" means:', opts: ['Run away', 'Face a difficult situation with courage', 'Speak rudely', 'Celebrate early'], ans: 1, exp: 'Endure a tough or unavoidable situation bravely.' },
-      { id: 'o1', year: '2025', subject: 'OWS', exam: 'SSC CGL Mains', tag: 'Top 550 OWS', q: 'A humorous poem of five lines:', opts: ['Elegy', 'Limerick', 'Sonnet', 'Ballad'], ans: 1, exp: 'Limerick is a five-line humorous poem.' },
-      { id: 's1', year: '2025', subject: 'Vocab', exam: 'SSC CGL Mains', tag: 'Top 700 Syno/Anto', q: 'Antonym of "ABROGATE":', opts: ['Revoke', 'Ratify', 'Abolish', 'Repeal'], ans: 1, exp: 'Abrogate means repeal/cancel; opposite is ratify or enact.' },
-      { id: 'm1', year: '2025', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Algebra', q: 'If x + 1/x = 5, what is x³ + 1/x³?', opts: ['110', '125', '140', '100'], ans: 0, exp: 'k³ - 3k = 125 - 15 = 110.' },
-      { id: 'r1', year: '2025', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Number Series', q: 'Next number: 2, 6, 12, 20, 30, ?', opts: ['40', '42', '36', '48'], ans: 1, exp: 'Differences +4, +6, +8, +10, +12 → 42.' }
+      { id: 'sc1', year: '2026', subject: 'Science', exam: 'SSC CGL Mains', tag: 'JM Express', q: 'Which radioisotope is used for cancer radiotherapy?', opts: ['Sodium-24', 'Cobalt-60', 'Iodine-131', 'Phosphorus-32'], ans: 1, exp: 'Cobalt-60 is used in cancer treatment (radiotherapy).' },
+      { id: 'sc2', year: '2026', subject: 'Science', exam: 'SSC CGL Mains', tag: 'JM Express', q: 'Which reptile has a 4-chambered heart?', opts: ['Turtle', 'Lizard', 'Crocodile', 'Chameleon'], ans: 2, exp: 'Crocodile is the 4-chambered exception among reptiles.' },
+      { id: 'ca1', year: '2026', subject: 'Current Affairs', exam: 'SSC CGL Mains', tag: 'UP-Prelims-26', q: 'Which site became India\'s 45th UNESCO World Heritage Site in July 2026?', opts: ['Ajanta Caves', 'Sarnath', 'Mahabalipuram', 'Hampi'], ans: 1, exp: 'Ancient Buddhist Site of Sarnath (Uttar Pradesh) was included on 25 July 2026.' },
+      { id: 'h1', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "_____ record-keeping made it difficult for the agency to keep track of its clients."', opts: ['Hazard', 'Haphazard', 'Hazarded', 'Hazardous'], ans: 1, exp: 'Haphazard means random, unorganized, or unplanned.' }
     ];
 
     const TABS = [
@@ -201,40 +228,13 @@ HTML
     ];
 
     const DEFAULT_USER = {
-      exam: 'SSC CGL Mains',
-      lang: 'EN',
-      answers: {},
-      bookmarks: [],
-      mistakes: [],
-      extraBooks: [],
-      extraPyqs: [],
-      syllabus: {
-        'SSC CGL Mains': [
-          { id: 'sc1', topic: 'Vocab: Phrasal Verbs, Prepositions & Idioms (PDFs)', done: false },
-          { id: 'sc2', topic: 'Vocab: OWS, Syno/Anto, Spellings & Homonyms', done: false },
-          { id: 'sc3', topic: 'Maths & Reasoning Drills (+3 / -1)', done: false }
-        ],
-        'AHC RO': [{ id: 's1', topic: 'UP GK, Translation & 50M Typing', done: false }],
-        'UPSI': [{ id: 's6', topic: 'Mool Vidhi & Constitution', done: false }],
-        'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }]
-      },
-      timetable: [
-        { id: 't1', slot: '06:30 – 08:30', task: 'Vocab PDFs Revision (Phrasal/OWS/Idioms)', done: false },
-        { id: 't2', slot: '09:30 – 11:30', task: 'PYQ Arena + Revision Hub', done: false }
-      ],
-      mainsDraft: '',
-      typingText: '',
-      vaultDocs: []
+      exam: 'SSC CGL Mains', lang: 'EN', answers: {}, bookmarks: [], mistakes: [], extraBooks: [], extraPyqs: [],
+      syllabus: { 'SSC CGL Mains': [{ id: 'sc1', topic: 'Science & Current Affairs Quick Notes', done: false }, { id: 'sc2', topic: 'Vocab PDFs & PYQs', done: false }] },
+      timetable: [{ id: 't1', slot: '06:30 – 08:30', task: 'Science & Vocab Revision', done: false }],
+      mainsDraft: '', typingText: '', vaultDocs: []
     };
 
-    let profileId = 'student_1';
-    let isAdmin = false;
-    let activeTab = 'books';
-    let bookCat = 'ALL';
-    let subjectFilter = 'ALL';
-    let revFilter = 'ALL';
-    let pendingDoc = null;
-
+    let profileId = 'student_1', isAdmin = false, activeTab = 'books', bookCat = 'ALL', subjectFilter = 'ALL', revFilter = 'ALL', pendingDoc = null;
     const uKey = () => 'prepnova_v3_' + profileId;
     function loadUser() {
       try {
@@ -245,50 +245,43 @@ HTML
     }
     let user = loadUser();
     function saveUser() { try { localStorage.setItem(uKey(), JSON.stringify(user)); } catch (e) {} }
-
     const allBooks = () => [...BOOKS, ...(user.extraBooks || [])];
     const allPyqs = () => [...PYQS, ...(user.extraPyqs || [])];
 
     function toast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
+      el.textContent = msg; el.style.display = 'block';
       setTimeout(() => el.style.display = 'none', 2600);
     }
-
     function switchProfile() {
       const val = (document.getElementById('profileInput').value || 'student_1').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-      profileId = val || 'student_1';
-      user = loadUser();
+      profileId = val || 'student_1'; user = loadUser();
       document.getElementById('activeProfile').textContent = profileId;
       document.getElementById('examSelect').value = user.exam;
-      toast('Profile: ' + profileId);
-      render();
+      toast('Profile: ' + profileId); render();
     }
-
     function toggleLang() { user.lang = user.lang === 'EN' ? 'HI' : 'EN'; saveUser(); render(); }
     function toggleAdmin() { isAdmin = !isAdmin; document.getElementById('adminBtn').textContent = isAdmin ? 'Admin ON' : 'Admin OFF'; render(); }
-
-    document.getElementById('examSelect').addEventListener('change', (e) => {
-      user.exam = e.target.value; bookCat = 'ALL'; subjectFilter = 'ALL';
-      saveUser(); render();
-    });
+    document.getElementById('examSelect').addEventListener('change', (e) => { user.exam = e.target.value; bookCat = 'ALL'; subjectFilter = 'ALL'; saveUser(); render(); });
 
     function renderNav() {
-      const bmCount = (user.bookmarks || []).length;
-      const mkCount = (user.mistakes || []).length;
-      document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) => {
-        const badge = id === 'revision' ? ` (${bmCount + mkCount})` : '';
-        return `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}${badge}</button>`;
-      }).join('');
+      const cnt = (user.bookmarks || []).length + (user.mistakes || []).length;
+      document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) =>
+        `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}${id === 'revision' ? ` (${cnt})` : ''}</button>`
+      ).join('');
     }
 
-    function scanSensitive(text) {
-      const flags = [];
-      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email');
-      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Numeric ID');
-      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Keyword');
-      return flags;
+    function formatNotesHtml(content) {
+      const lines = String(content || '').split('\n').map(l => l.trim()).filter(Boolean);
+      return `<div class="note-list">${lines.map(line => {
+        const idx = line.indexOf(':');
+        if (idx > 0 && idx < 38) {
+          const k = line.slice(0, idx + 1);
+          const rest = line.slice(idx + 1).trim();
+          return `<div class="note-item"><span class="note-key">${k}</span>${rest}</div>`;
+        }
+        return `<div class="note-item">${line}</div>`;
+      }).join('')}</div>`;
     }
 
     function toggleBookmark(qid) {
@@ -296,56 +289,39 @@ HTML
       user.bookmarks = user.bookmarks.includes(qid) ? user.bookmarks.filter(x => x !== qid) : [...user.bookmarks, qid];
       saveUser(); toast('Updated bookmarks'); render();
     }
-
     function pickOption(q, oi) {
-      user.answers = user.answers || {};
-      user.mistakes = user.mistakes || [];
+      user.answers = user.answers || {}; user.mistakes = user.mistakes || [];
       user.answers[q.id] = oi;
-      if (oi !== q.ans) {
-        if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id);
-        toast('Wrong — saved to Mistakes');
-      } else {
-        user.mistakes = user.mistakes.filter(x => x !== q.id);
-        toast('Correct!');
-      }
+      if (oi !== q.ans) { if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id); toast('Wrong — added to Mistakes'); }
+      else { user.mistakes = user.mistakes.filter(x => x !== q.id); toast('Correct!'); }
       saveUser(); render();
     }
+    function clearMistake(qid) { user.mistakes = (user.mistakes || []).filter(x => x !== qid); saveUser(); render(); }
 
     function renderQuestionCard(q, idx, showRemoveMistake) {
-      const picked = (user.answers || {})[q.id];
-      const hasPicked = picked !== undefined;
-      const isBookmarked = (user.bookmarks || []).includes(q.id);
-      const isMistake = (user.mistakes || []).includes(q.id);
-      return `<div style="border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff">
+      const picked = (user.answers || {})[q.id], hasPicked = picked !== undefined;
+      const isBm = (user.bookmarks || []).includes(q.id), isMk = (user.mistakes || []).includes(q.id);
+      return `<div class="card">
         <div class="qhead">
-          <div>
-            <span class="pill">${q.exam} • ${q.subject} • ${q.year} • ${q.tag}</span>
-            ${isMistake ? '<span class="pill" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;margin-left:4px">Mistake</span>' : ''}
-          </div>
+          <div><span class="pill">${q.subject} • ${q.year} • ${q.tag}</span>${isMk ? ' <span class="pill">Mistake</span>' : ''}</div>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-bm ${isBookmarked ? 'active' : ''}" onclick="toggleBookmark('${q.id}')">${isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}</button>
-            ${showRemoveMistake && isMistake ? `<button class="btn btn-light" onclick="clearMistake('${q.id}')">Mark Revised</button>` : ''}
+            <button class="btn btn-bm ${isBm ? 'active' : ''}" onclick="toggleBookmark('${q.id}')">${isBm ? '★ Bookmarked' : '☆ Bookmark'}</button>
+            ${showRemoveMistake && isMk ? `<button class="btn btn-light" onclick="clearMistake('${q.id}')">Mark Revised</button>` : ''}
           </div>
         </div>
-        <p style="font-weight:700;margin:8px 0">${idx + 1}. ${q.q}</p>
+        <p style="font-weight:700;margin:10px 0 6px;font-size:15px">${idx + 1}. ${q.q}</p>
         ${q.opts.map((o, oi) => {
           let cls = 'opt';
-          if (hasPicked) {
-            if (oi === q.ans) cls += ' right';
-            else if (oi === picked) cls += ' wrong';
-          }
+          if (hasPicked) cls += oi === q.ans ? ' right' : (oi === picked ? ' wrong' : '');
           return `<button class="${cls}" onclick="pickOption(allPyqs().find(x=>x.id==='${q.id}'),${oi})">${o}</button>`;
         }).join('')}
         ${hasPicked ? `<div class="exp"><strong>${picked === q.ans ? '✓ Correct' : '✕ Wrong'} — Answer:</strong> ${q.opts[q.ans]}<br/><strong>Explanation:</strong> ${q.exp}</div>` : ''}
       </div>`;
     }
 
-    function clearMistake(qid) { user.mistakes = (user.mistakes || []).filter(x => x !== qid); saveUser(); render(); }
-
     function render() {
       renderNav();
-      const hi = user.lang === 'HI';
-      const meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
+      const hi = user.lang === 'HI', meta = EXAMS[user.exam] || EXAMS['SSC CGL Mains'];
       document.getElementById('lblProfile').textContent = hi ? 'प्रोफ़ाइल' : 'Profile';
       document.getElementById('lblTarget').textContent = hi ? 'सक्रिय लक्ष्य' : 'Active Target';
       document.getElementById('lblMarking').textContent = hi ? 'मार्किंग स्कीम' : 'Marking Scheme';
@@ -360,39 +336,27 @@ HTML
       document.getElementById('kpiBooks').textContent = books.length;
 
       const v = document.getElementById('view');
-
       if (activeTab === 'books') {
         const cats = ['ALL', ...Array.from(new Set(books.map(b => b.category || 'Notes')))];
         const filtered = books.filter(b => bookCat === 'ALL' || (b.category || 'Notes') === bookCat);
-        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-red' : 'btn-light'}" onclick="bookCat='${c}';render();">${c}</button>`).join('')}</div>
-          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${b.category || b.exam}</span><h3 style="margin:8px 0 6px">${b.title}</h3><pre>${b.content}</pre></div>`).join('')}</div>`;
+        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-grad' : 'btn-light'}" onclick="bookCat='${c}';render();">${c}</button>`).join('')}</div>
+          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${b.category || b.exam}</span><h3 style="margin:10px 0 6px;font-size:18px">${b.title}</h3>${formatNotesHtml(b.content)}</div>`).join('')}</div>`;
       } else if (activeTab === 'pyq') {
         const pool = allPyqs().filter(q => (isAdmin || q.exam === user.exam) && (subjectFilter === 'ALL' || q.subject === subjectFilter));
         const subs = ['ALL', ...Array.from(new Set(allPyqs().map(q => q.subject)))];
-        let right = 0, wrong = 0;
-        pool.forEach(q => { const p = (user.answers || {})[q.id]; if (p !== undefined) (p === q.ans ? right++ : wrong++); });
-        const net = (right * meta.pos - wrong * meta.neg).toFixed(1);
-        v.innerHTML = `<div class="card">
-          <div class="qhead" style="margin-bottom:10px"><strong>PYQ &amp; Vocab Practice (${pool.length} Qs)</strong><span class="pill">Net: ${net} (${right}✓ / ${wrong}✕)</span></div>
-          <div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-red' : 'btn-light'}" onclick="subjectFilter='${s}';render();">${s}</button>`).join('')}</div>
-          ${pool.map((q, i) => renderQuestionCard(q, i, false)).join('')}
-        </div>`;
+        v.innerHTML = `<div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-grad' : 'btn-light'}" onclick="subjectFilter='${s}';render();">${s}</button>`).join('')}</div>
+          ${pool.map((q, i) => renderQuestionCard(q, i, false)).join('')}`;
       } else if (activeTab === 'revision') {
-        const bmIds = user.bookmarks || [], mkIds = user.mistakes || [];
-        const ids = revFilter === 'BOOKMARKS' ? bmIds : revFilter === 'MISTAKES' ? mkIds : Array.from(new Set([...bmIds, ...mkIds]));
+        const bm = user.bookmarks || [], mk = user.mistakes || [];
+        const ids = revFilter === 'BOOKMARKS' ? bm : revFilter === 'MISTAKES' ? mk : Array.from(new Set([...bm, ...mk]));
         const items = allPyqs().filter(q => ids.includes(q.id));
-        v.innerHTML = `<div class="card">
-          <div class="qhead" style="margin-bottom:10px"><strong>Revision Hub (${items.length})</strong>
-            <div class="toolbar" style="margin:0">
-              <button class="btn ${revFilter === 'ALL' ? 'btn-red' : 'btn-light'}" onclick="revFilter='ALL';render()">All</button>
-              <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-red' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bmIds.length})</button>
-              <button class="btn ${revFilter === 'MISTAKES' ? 'btn-red' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mkIds.length})</button>
-            </div>
-          </div>
-          ${items.map((q, i) => renderQuestionCard(q, i, true)).join('') || '<p>No saved questions yet.</p>'}
-        </div>`;
+        v.innerHTML = `<div class="toolbar">
+          <button class="btn ${revFilter === 'ALL' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='ALL';render()">All (${ids.length})</button>
+          <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bm.length})</button>
+          <button class="btn ${revFilter === 'MISTAKES' ? 'btn-grad' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mk.length})</button>
+        </div>${items.map((q, i) => renderQuestionCard(q, i, true)).join('') || '<div class="card">No saved items yet.</div>'}`;
       } else if (activeTab === 'alerts') {
-        v.innerHTML = `<div class="grid">${NOTIFS.map(n => `<div class="card"><span class="pill">${n.exam}</span><h3 style="margin:8px 0">${n.title}</h3><p>${n.summary}</p><a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
+        v.innerHTML = `<div class="grid">${NOTIFS.map(n => `<div class="card"><span class="pill">${n.exam}</span><h3 style="margin:10px 0 6px">${n.title}</h3><p>${n.summary}</p><a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
       } else if (activeTab === 'syllabus') {
         const list = user.syllabus[user.exam] || [];
         const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
@@ -402,23 +366,21 @@ HTML
       } else if (activeTab === 'mains') {
         v.innerHTML = `<div class="grid"><div class="card"><h3>Mains Draft</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea></div><div class="card"><h3>Typing Practice</h3><textarea rows="6" class="mono" oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea></div></div>`;
       } else if (activeTab === 'vault') {
-        v.innerHTML = `<div class="card"><h3>Docs &amp; Privacy Scanner</h3><div class="grid" style="margin-bottom:10px"><input type="text" id="dName" placeholder="Title" /><input type="text" id="dNote" placeholder="Note" /></div><button class="btn btn-red" onclick="tryAddDoc()">Register Doc</button>${pendingDoc ? `<div class="warn">Warning: ${pendingDoc.flags.join(', ')}. <button class="btn btn-red" onclick="confirmDoc()">Confirm</button></div>` : ''}<div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono">${d.id}</span></div>`).join('')}</div></div>`;
+        v.innerHTML = `<div class="card"><h3>Docs &amp; Privacy Scanner</h3><div class="grid" style="margin-bottom:10px"><input type="text" id="dName" placeholder="Title" /><input type="text" id="dNote" placeholder="Note" /></div><button class="btn btn-grad" onclick="tryAddDoc()">Register Doc</button>${pendingDoc ? `<div class="warn">Warning: ${pendingDoc.flags.join(', ')}. <button class="btn btn-grad" onclick="confirmDoc()">Confirm</button></div>` : ''}<div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono">${d.id}</span></div>`).join('')}</div></div>`;
       } else if (activeTab === 'backup') {
-        v.innerHTML = `<div class="card">
-          <h3>JSON Backup, Bulk Import &amp; Restore (${profileId})</h3>
-          <p style="font-size:12.5px;color:#52525b">Paste JSON with <code>{"books":[...],"pyqs":[...]}</code> to bulk-add vocab/questions, or export/restore your profile.</p>
-          <div class="toolbar">
-            <button class="btn btn-dark" onclick="exportJson()">Export Profile</button>
-            <button class="btn btn-red" onclick="bulkMergeJson()">Bulk Merge Books/PYQs</button>
-            <button class="btn btn-light" onclick="restoreJson()">Restore Profile</button>
-          </div>
-          <textarea id="bJson" rows="9" class="mono" placeholder='{"books":[{"title":"Extra Vocab","category":"OWS","content":"..."}],"pyqs":[]}'></textarea>
-        </div>`;
+        v.innerHTML = `<div class="card"><h3>JSON Backup, Bulk Import &amp; Restore (${profileId})</h3><div class="toolbar"><button class="btn btn-light" onclick="exportJson()">Export Profile</button><button class="btn btn-grad" onclick="bulkMergeJson()">Bulk Merge Books/PYQs</button><button class="btn btn-light" onclick="restoreJson()">Restore Profile</button></div><textarea id="bJson" rows="9" class="mono" placeholder='{"books":[],"pyqs":[]}'></textarea></div>`;
       }
     }
 
     function toggleSyl(id) { user.syllabus[user.exam] = user.syllabus[user.exam].map(s => s.id === id ? { ...s, done: !s.done } : s); saveUser(); render(); }
     function toggleTime(id) { user.timetable = user.timetable.map(t => t.id === id ? { ...t, done: !t.done } : t); saveUser(); render(); }
+    function scanSensitive(text) {
+      const flags = [];
+      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email');
+      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Numeric ID');
+      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Keyword');
+      return flags;
+    }
     function tryAddDoc() {
       const name = document.getElementById('dName').value.trim(), note = document.getElementById('dNote').value.trim();
       if (!name) return;
@@ -432,14 +394,8 @@ HTML
       try {
         const parsed = JSON.parse(document.getElementById('bJson').value);
         let addedB = 0, addedQ = 0;
-        if (Array.isArray(parsed.books)) {
-          user.extraBooks = [...(user.extraBooks || []), ...parsed.books.map((b, i) => ({ exam: 'SSC CGL Mains', id: 'eb_' + Date.now() + '_' + i, ...b }))];
-          addedB = parsed.books.length;
-        }
-        if (Array.isArray(parsed.pyqs)) {
-          user.extraPyqs = [...(user.extraPyqs || []), ...parsed.pyqs.map((q, i) => ({ exam: 'SSC CGL Mains', year: '2025', subject: 'Vocab', tag: 'Bulk', id: 'eq_' + Date.now() + '_' + i, ...q }))];
-          addedQ = parsed.pyqs.length;
-        }
+        if (Array.isArray(parsed.books)) { user.extraBooks = [...(user.extraBooks || []), ...parsed.books.map((b, i) => ({ exam: 'SSC CGL Mains', id: 'eb_' + Date.now() + '_' + i, ...b }))]; addedB = parsed.books.length; }
+        if (Array.isArray(parsed.pyqs)) { user.extraPyqs = [...(user.extraPyqs || []), ...parsed.pyqs.map((q, i) => ({ exam: 'SSC CGL Mains', year: '2026', subject: 'Vocab', tag: 'Bulk', id: 'eq_' + Date.now() + '_' + i, ...q }))]; addedQ = parsed.pyqs.length; }
         saveUser(); toast(`Merged ${addedB} books, ${addedQ} PYQs`); render();
       } catch (e) { toast('Invalid JSON'); }
     }
