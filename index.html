@@ -53,7 +53,7 @@ HTML
     .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
     .exp { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border-left: 3px solid #e11d2e; font-size: 12.5px; color: #1e293b; line-height: 1.45; }
     .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 13px; color: #78350f; }
-    pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e5e4; padding: 12px; border-radius: 10px; font-size: 13px; margin: 8px 0 0; line-height: 1.55; }
+    pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e5e4; padding: 12px; border-radius: 10px; font-size: 13px; margin: 8px 0 0; line-height: 1.55; max-height: 360px; overflow: auto; }
     a { color: #e11d2e; font-weight: 700; text-decoration: none; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
     .qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -88,7 +88,7 @@ HTML
         <div>
           <span class="badge" id="lblTarget">Active Target</span>
           <h1><span id="heroExam" style="color:#fff">SSC CGL Mains</span> <span>Command Center</span></h1>
-          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • Instant Answer + Bookmarks + Revision Hub</div>
+          <div class="sub"><span id="lblMarking">Marking Scheme</span>: <strong id="heroMarking" style="color:#fff">+3 / -1</strong> • Vocab PDFs + Instant Answer + Revision Hub</div>
         </div>
         <div class="kpis">
           <div class="kpi"><small id="lblAlerts">Live Alerts</small><strong id="kpiAlerts" style="color:#ef4444">0</strong></div>
@@ -114,75 +114,90 @@ HTML
     };
 
     const NOTIFS = [
-      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II Pattern (Maths 30 + Reasoning 30 + English 45)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking in Section-I & II. Speed + accuracy in Maths/Reasoning & English PYQs are decisive.' },
-      { id: 'n2', exam: 'AHC RO', type: 'Exam Alert', title: 'AHC RO/ARO Pattern & Typing Check', lastDate: 'Upcoming', link: 'https://www.allahabadhighcourt.in/', summary: '500-word English typing (50M, 20 Min) + Translation, Precis & Essay.' },
-      { id: 'n3', exam: 'UPSI', type: 'New Vacancy', title: 'UP Police SI Recruitment Update', lastDate: 'Check Official', link: 'https://uppbpb.gov.in/', summary: 'No negative marking (+2.5 / 0). Focus on Mool Vidhi & Constitution.' },
-      { id: 'n4', exam: 'JEE', type: 'Exam Alert', title: 'JEE Main Session Notice', lastDate: 'Upcoming', link: 'https://jeemain.nta.nic.in/', summary: '+4 / -1 marking. Revise NCERT & high-yield PYQs.' }
+      { id: 'n1', exam: 'SSC CGL Mains', type: 'Exam Alert', title: 'SSC CGL Tier-II Pattern (Maths 30 + Reasoning 30 + English 45)', lastDate: 'Check Official', link: 'https://ssc.gov.in/', summary: '+3 / -1 marking in Section-I & II. Vocab PDFs & PYQs loaded.' }
     ];
 
     const BOOKS = [
       {
-        id: 'b_math_formulas', exam: 'SSC CGL Mains', title: 'Maths Formula Vault (Algebra, Trig & Geometry)',
+        id: 'b_phrasal', exam: 'SSC CGL Mains', category: 'Phrasal Verbs',
+        title: '200 Most Repeated Phrasal Verbs (Inspector Baba)',
         content:
-          '• Algebra: If x + 1/x = k → x² + 1/x² = k² - 2; x³ + 1/x³ = k³ - 3k.\n' +
-          '• Trigonometry: sin²θ + cos²θ = 1; sec²θ - tan²θ = 1; cosec²θ - cot²θ = 1.\n' +
-          '• Geometry: In a circle, angle subtended at centre = 2 × angle at circumference.\n' +
-          '• Mensuration: Cone CSA = πrl; Sphere TSA = 4πr².'
+          '1. Account for — Explain reason / answer for\n2. Add up — Make sense / be consistent\n3. Add up to — Amount to a total\n4. Admit of — Allow room for exceptions\n5. Agree with / on / to — Person / terms / proposal\n6. Ask after — Enquire about health\n7. Back out — Withdraw from agreement\n8. Bank upon / Count on — Rely on\n9. Bear out — Confirm / prove true\n10. Break down — Stop working / lose emotional control\n11. Break out — Start suddenly (disease/war/fire)\n12. Bring about — Cause to happen\n13. Call off — Cancel\n14. Carry out — Complete / fulfill\n15. Come across — Meet by chance\n16. Cope with — Manage difficulty\n17. Do away with — Abolish\n18. Get over — Recover / overcome\n19. Give in — Surrender\n20. Look into — Investigate\n21. Put off — Postpone\n22. Put up with — Tolerate\n23. Run into — Meet by chance / face trouble\n24. Set aside — Reject / annul\n25. Turn down — Reject offer'
       },
       {
-        id: 'b_reasoning_tricks', exam: 'SSC CGL Mains', title: 'Reasoning Rapid Tricks (Series, Coding & Syllogism)',
+        id: 'b_prepositions', exam: 'SSC CGL Mains', category: 'Fixed Prepositions',
+        title: 'Top 250 Fixed Prepositions (Inspector Baba)',
         content:
-          '• Letter positions: EJOTY (5, 10, 15, 20, 25) & opposite pairs (A-Z, B-Y, C-X, D-W).\n' +
-          '• Number Series: Check 1st diff → 2nd diff → ratio → squares/cubes ± k.\n' +
-          '• Syllogism: "Some A are B" + "No B is C" → Some A are not C is definite.'
+          '• Adept / Good / Aim / Alarmed / Amazed / Glare / Stare + AT\n• Abide + BY\n• Apply / Bound / Compensate / Grateful / Responsible + FOR\n• Abstain / Debar / Desist / Deter / Exempt / Refrain + FROM\n• Abound / Believe / Deal (trade) / Indulge + IN\n• Accuse / Acquit / Aware / Bereft / Deprive / Guilty / Jealous / Paucity + OF\n• Act / Bent / Insist / Keen / Rely + ON/UPON\n• Accede / Access / Accustomed / Addicted / Averse / Conducive / Detrimental / Junior / Senior / Prefer + TO\n• Accord / Acquaint / Angry (person) / Comply / Consistent / Deal (handle) / Replete + WITH'
       },
       {
-        id: 'b_eng_rules', exam: 'SSC CGL Mains', title: 'English Golden Grammar & Voice/Narration',
+        id: 'b_spellings', exam: 'SSC CGL Mains', category: 'Spellings',
+        title: 'Top 400 Confusing Spellings (Inspector Baba)',
         content:
-          '• No sooner ... than (inversion: had + sub + V3).\n' +
-          '• Each/Either/Neither of + Plural Noun + Singular Verb.\n' +
-          '• Active/Passive: Present Perfect → has/have + been + V3.'
+          '• Accommodate, Acquisition, Acquiesce, Amateur, Aneurysm, Annihilate\n• Bellwether, Benevolent, Bureaucracy, Camaraderie, Camouflage, Cemetery\n• Connoisseur, Conscientious, Corroborate, Counterfeit, Desiccate, Diarrhoea\n• Embarrassment, Embezzlement, Entrepreneur, Epiphany, Etiquette, Exaggerate\n• Floccinaucinihilipilification, Fluorescent, Foreign, Guarantee, Haemorrhage\n• Hierarchy, Idiosyncrasy, Indispensable, Liaison, Lieutenant, Machiavellian\n• Maintenance, Manoeuvre, Millennium, Minuscule, Miscellaneous, Mischievous\n• Ombudsman, Omelette, Questionnaire, Quintessential, Rendezvous, Surveillance\n• Sycophant, Vacuum, Veterinarian, Vicissitude, Xenophobia'
       },
-      { id: 'b1', exam: 'AHC RO', title: 'High Court Legal Glossary (HI/EN)', content: 'याचिका — Petition\nसुनवाई — Hearing\nअधिसूचना — Notification\nन्यायपालिका — Judiciary' },
-      { id: 'b3', exam: 'UPSI', title: 'Constitution Quick Articles Digest', content: 'Article 14: Equality before law\nArticle 19: Six freedoms\nArticle 21: Life & personal liberty\nArticle 32: Constitutional Remedies' },
-      { id: 'b4', exam: 'JEE', title: 'JEE Formula Capsule', content: 'λ ≈ 12.27 / √V Å\nK_max = hv - φ₀' }
+      {
+        id: 'b_idioms', exam: 'SSC CGL Mains', category: 'Idioms',
+        title: 'Top 450 Idioms & Phrases (Inspector Baba)',
+        content:
+          '• Bite the bullet — Face tough situation bravely\n• Bolt from the blue — Sudden unexpected event\n• Burn one’s boats — Eliminate return options\n• By and large — In general / overall\n• Call it a day — Stop working\n• Catch-22 — No-win trap\n• Cut the mustard — Meet expectations\n• Damp squib — Disappointing result\n• Hit the nail on the head — Be exactly right\n• Hold one’s horses — Be patient\n• In black and white — In writing\n• Let sleeping dogs lie — Avoid reopening old trouble\n• Nip in the bud — Stop at the start\n• On the fence — Undecided\n• Pull someone’s leg — Tease playfully\n• Spill the beans — Reveal secret\n• Throw in the towel — Surrender\n• Under the weather — Slightly unwell'
+      },
+      {
+        id: 'b_ows', exam: 'SSC CGL Mains', category: 'OWS',
+        title: 'Top 550 One-Word Substitutions (Inspector Baba)',
+        content:
+          '• Limerick — 5-line humorous poem\n• Pariah — Socially excluded person\n• Menagerie — Place for wild animals\n• Glossophobia — Fear of public speaking\n• Clique — Exclusive small group\n• Dilettante — Dabbler in arts/science\n• Perfidy — Deliberate breach of faith\n• Martinet — Strict disciplinarian\n• Antediluvian — Extremely old-fashioned\n• Ennui — Mental weariness / boredom\n• Ombudsman — Complaint investigator\n• Extempore — Speech without preparation\n• Panacea — Cure-all\n• Ephemeral — Short-lived\n• Iconoclast — Attacker of cherished beliefs\n• Plagiarism — Copying others’ work\n• Philanthropist — Lover of mankind\n• Somnambulist — Sleepwalker'
+      },
+      {
+        id: 'b_syno_anto', exam: 'SSC CGL Mains', category: 'Synonyms & Antonyms',
+        title: 'Top 700 Synonyms & Antonyms (Inspector Baba)',
+        content:
+          '• Abrogate — Repeal/Revoke | Ant: Enact/Ratify\n• Abominable — Detestable | Ant: Delightful\n• Abstinence — Self-denial | Ant: Indulgence\n• Acquit — Exonerate | Ant: Convict\n• Alleviate — Soothe/Mitigate | Ant: Aggravate\n• Assiduous — Diligent | Ant: Lazy/Idle\n• Austere — Stern/Strict | Ant: Lenient\n• Candid — Frank/Honest | Ant: Deceitful\n• Clandestine — Secret/Covert | Ant: Overt/Open\n• Cogent — Persuasive | Ant: Unconvincing\n• Conspicuous — Noticeable | Ant: Obscure\n• Contrite — Remorseful | Ant: Impenitent\n• Ephemeral — Transient | Ant: Permanent\n• Fastidious — Meticulous | Ant: Lax\n• Garrulous — Talkative | Ant: Taciturn\n• Insidious — Treacherous | Ant: Sincere\n• Pernicious — Harmful | Ant: Beneficial\n• Sagacious — Wise | Ant: Foolish'
+      },
+      {
+        id: 'b_homonyms', exam: 'SSC CGL Mains', category: 'Homonyms',
+        title: 'Important Homonyms & Homophones (Inspector Baba)',
+        content:
+          '• Wrack (destruction) vs Rack (frame/shelf)\n• Haphazard (random) vs Hazard (danger)\n• Crew (team) vs Cruise (voyage)\n• Decent (respectable) vs Descent (going down) vs Dissent (disagreement)\n• Soar (rise steeply) vs Sore (painful)\n• Cite (quote) vs Site (location) vs Sight (vision)\n• Flair (talent) vs Flare (burst/flame)\n• Excess (extra) vs Access (entry)\n• Former (first of two) vs Latter (second of two)\n• Farther (distance) vs Further (additional)\n• Extant (existing) vs Extinct (wiped out)'
+      },
+      {
+        id: 'b_math_formulas', exam: 'SSC CGL Mains', category: 'Maths',
+        title: 'Maths Formula Vault (Algebra, Trig & Geometry)',
+        content:
+          '• x + 1/x = k → x³ + 1/x³ = k³ - 3k\n• sin²θ + cos²θ = 1; sec²θ - tan²θ = 1\n• Successive % = a + b + ab/100'
+      },
+      {
+        id: 'b_reasoning_tricks', exam: 'SSC CGL Mains', category: 'Reasoning',
+        title: 'Reasoning Rapid Tricks',
+        content:
+          '• EJOTY (5,10,15,20,25) & opposite pairs\n• Series check: diff → 2nd diff → ratio → cubes ± n'
+      }
     ];
 
     const PYQS = [
-      // SSC CGL Mains — Maths (2017–2025 pattern-based)
-      { id: 'm1', year: '2025', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Algebra', q: 'If x + 1/x = 5, what is the value of x³ + 1/x³?', opts: ['110', '125', '140', '100'], ans: 0, exp: 'Use k³ - 3k = 5³ - 3(5) = 125 - 15 = 110. Direct Mains shortcut.' },
-      { id: 'm2', year: '2024', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Percentage', q: 'A number is increased by 20% and then decreased by 20%. Net change is:', opts: ['0%', '4% decrease', '4% increase', '2% decrease'], ans: 1, exp: 'Successive change = a + b + ab/100 = 20 - 20 - 400/100 = -4% (4% decrease).' },
-      { id: 'm3', year: '2023', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Trigonometry', q: 'If tan θ = 3/4 and θ is acute, what is sin θ + cos θ?', opts: ['7/5', '1/5', '12/5', '5/7'], ans: 0, exp: 'Hypotenuse = 5; sin θ = 3/5, cos θ = 4/5, so sum = 7/5.' },
-      { id: 'm4', year: '2022', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Time & Work', q: 'A can finish a task in 12 days and B in 18 days. Together they finish it in:', opts: ['7.2 days', '6.5 days', '8 days', '9 days'], ans: 0, exp: 'ab/(a+b) = (12×18)/(12+18) = 216/30 = 7.2 days.' },
-      { id: 'm5', year: '2021', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Profit & Loss', q: 'CP of 12 articles equals SP of 10 articles. Gain % is:', opts: ['16.67%', '20%', '25%', '15%'], ans: 1, exp: 'Gain % = (12 - 10)/10 × 100 = 20%.' },
-      { id: 'm6', year: '2019', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Geometry', q: 'In ΔABC, DE || BC. If AD/DB = 2/3 and AE = 4 cm, find EC:', opts: ['6 cm', '5 cm', '8 cm', '4.5 cm'], ans: 0, exp: 'By Thales theorem, AD/DB = AE/EC → 2/3 = 4/EC → EC = 6 cm.' },
-      // SSC CGL Mains — Reasoning (2017–2025 pattern-based)
-      { id: 'r1', year: '2025', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Number Series', q: 'Find the next number: 2, 6, 12, 20, 30, ?', opts: ['40', '42', '36', '48'], ans: 1, exp: 'Differences are +4, +6, +8, +10, so next is +12 → 30 + 12 = 42.' },
-      { id: 'r2', year: '2024', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Coding-Decoding', q: 'If CAT = 24 and DOG = 26, then BAT = ?', opts: ['23', '25', '21', '27'], ans: 0, exp: 'Sum of alphabet positions: B(2) + A(1) + T(20) = 23.' },
-      { id: 'r3', year: '2023', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Syllogism', q: 'Statements: All pens are books. Some books are notes. Conclusion: Some pens are notes.', opts: ['Definitely true', 'Definitely false', 'Possibility only', 'None'], ans: 2, exp: 'No direct overlap is guaranteed between pens and notes, so it is only a possibility.' },
-      { id: 'r4', year: '2022', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Analogy', q: '6 : 222 :: 7 : ?', opts: ['350', '343', '336', '357'], ans: 0, exp: 'n³ + n pattern: 6³ + 6 = 222; 7³ + 7 = 343 + 7 = 350.' },
-      { id: 'r5', year: '2020', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Missing No.', q: 'Series: 3, 8, 18, 38, 78, ?', opts: ['156', '158', '160', '154'], ans: 1, exp: 'Pattern is ×2 + 2: 78 × 2 + 2 = 158.' },
-      // SSC CGL Mains — English (2017–2025 pattern-based)
-      { id: 'e1', year: '2025', subject: 'English', exam: 'SSC CGL Mains', tag: 'Voice', q: 'Active/Passive: "The committee has approved the revised marking scheme."', opts: ['The revised marking scheme is approved.', 'The revised marking scheme has been approved by the committee.', 'The committee approved it.', 'None'], ans: 1, exp: 'Present Perfect (has + V3) becomes "has been + V3".' },
-      { id: 'e2', year: '2024', subject: 'English', exam: 'SSC CGL Mains', tag: 'Error Spotting', q: 'Error Spotting: "No sooner had the notification been released than the aspirants began revising."', opts: ['No error', 'Replace than with when', 'Replace had with have', 'Use begin'], ans: 0, exp: 'Inverted auxiliary with "No sooner ... than" is grammatically accurate.' },
-      { id: 'e3', year: '2023', subject: 'English', exam: 'SSC CGL Mains', tag: 'Idiom', q: 'Idiom: "Bite the bullet" means:', opts: ['Run away', 'Face a difficult situation bravely', 'Speak rudely', 'Celebrate early'], ans: 1, exp: 'Endure a tough or unavoidable task with courage.' },
-      { id: 'e4', year: '2021', subject: 'English', exam: 'SSC CGL Mains', tag: 'Grammar', q: 'Fill in the blank: "Walk carefully lest you ______ fall."', opts: ['will', 'would', 'should', 'do not'], ans: 2, exp: '"Lest" takes "should" and never takes "not".' },
-      { id: 'e5', year: '2018', subject: 'English', exam: 'SSC CGL Mains', tag: 'Spelling', q: 'Correctly spelt word:', opts: ['Accomodation', 'Accommodation', 'Acommodation', 'Accommadation'], ans: 1, exp: 'Double "c" and double "m": Ac-com-mo-da-tion.' },
-      // Other exams
-      { id: 'q_ahc', year: '2024', subject: 'Legal', exam: 'AHC RO', tag: 'Translation', q: 'In legal drafting, "अधिसूचना" translates to:', opts: ['Petition', 'Notification', 'Judgment', 'Hearing'], ans: 1, exp: 'अधिसूचना = Notification; याचिका = Petition.' },
-      { id: 'q_upsi', year: '2023', subject: 'Polity', exam: 'UPSI', tag: 'Constitution', q: 'Which Article is the "Heart and Soul" of the Constitution?', opts: ['Article 14', 'Article 19', 'Article 21', 'Article 32'], ans: 3, exp: 'Article 32 (Constitutional Remedies) was called the heart and soul of the Constitution.' }
+      { id: 'h1', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "_____ record-keeping made it difficult for the agency to keep track of its clients."', opts: ['Hazard', 'Haphazard', 'Hazarded', 'Hazardous'], ans: 1, exp: 'Haphazard means random, unorganized, or unplanned.' },
+      { id: 'h2', year: '2025', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "Sunita always wears _____ clothes."', opts: ['dissent', 'descent', 'decent', 'distant'], ans: 2, exp: 'Decent means respectable or appropriate.' },
+      { id: 'h3', year: '2024', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "The cost of living continued to _____."', opts: ['Sour', 'Soar', 'Shore', 'Sore'], ans: 1, exp: 'Soar means to ascend or rise steeply.' },
+      { id: 'h4', year: '2024', subject: 'Homonyms', exam: 'SSC CGL Mains', tag: 'Homonyms PDF', q: 'Fill in the blank: "Between Raima and Saima, the former is intelligent, while the _____ is beautiful."', opts: ['Letter', 'Later', 'Latter', 'Late'], ans: 2, exp: 'Latter refers to the second of two people or things mentioned.' },
+      { id: 'p1', year: '2025', subject: 'Phrasal Verbs', exam: 'SSC CGL Mains', tag: '200 Phrasal Verbs', q: '"Account for" means:', opts: ['Ignore completely', 'Explain the reason for / answer for', 'Cancel a meeting', 'Postpone work'], ans: 1, exp: 'Account for = to explain the reason or be responsible for something.' },
+      { id: 'p2', year: '2024', subject: 'Fixed Prepositions', exam: 'SSC CGL Mains', tag: 'Top 250 Prep.', q: 'Which preposition fits: "This rule admits _____ no exceptions."', opts: ['of', 'to', 'with', 'for'], ans: 0, exp: 'Admit of = allow room for exceptions or doubt.' },
+      { id: 'i1', year: '2025', subject: 'Idioms', exam: 'SSC CGL Mains', tag: 'Top 450 Idioms', q: '"Bite the bullet" means:', opts: ['Run away', 'Face a difficult situation with courage', 'Speak rudely', 'Celebrate early'], ans: 1, exp: 'Endure a tough or unavoidable situation bravely.' },
+      { id: 'o1', year: '2025', subject: 'OWS', exam: 'SSC CGL Mains', tag: 'Top 550 OWS', q: 'A humorous poem of five lines:', opts: ['Elegy', 'Limerick', 'Sonnet', 'Ballad'], ans: 1, exp: 'Limerick is a five-line humorous poem.' },
+      { id: 's1', year: '2025', subject: 'Vocab', exam: 'SSC CGL Mains', tag: 'Top 700 Syno/Anto', q: 'Antonym of "ABROGATE":', opts: ['Revoke', 'Ratify', 'Abolish', 'Repeal'], ans: 1, exp: 'Abrogate means repeal/cancel; opposite is ratify or enact.' },
+      { id: 'm1', year: '2025', subject: 'Maths', exam: 'SSC CGL Mains', tag: 'Algebra', q: 'If x + 1/x = 5, what is x³ + 1/x³?', opts: ['110', '125', '140', '100'], ans: 0, exp: 'k³ - 3k = 125 - 15 = 110.' },
+      { id: 'r1', year: '2025', subject: 'Reasoning', exam: 'SSC CGL Mains', tag: 'Number Series', q: 'Next number: 2, 6, 12, 20, 30, ?', opts: ['40', '42', '36', '48'], ans: 1, exp: 'Differences +4, +6, +8, +10, +12 → 42.' }
     ];
 
     const TABS = [
+      ['books', 'Vocab & Books', 'किताबें & Vocab'],
       ['pyq', 'PYQ Arena', 'PYQ टेस्ट'],
       ['revision', 'Bookmarks & Mistakes', 'रिविज़न हब'],
-      ['books', 'Books & Notes', 'किताबें & नोट्स'],
       ['alerts', 'Notifications', 'सूचनाएं'],
       ['syllabus', 'Syllabus', 'सिलेबस'],
       ['plan', 'Timetable & Auto Plan', 'टाइमटेबल'],
       ['mains', 'Mains & Typing', 'मेंस & टाइपिंग'],
       ['vault', 'Docs & Privacy', 'प्राइवेसी वॉल्ट'],
-      ['backup', 'JSON Backup', 'बैकअप']
+      ['backup', 'JSON Backup & Import', 'बैकअप & इंपोर्ट']
     ];
 
     const DEFAULT_USER = {
@@ -191,20 +206,21 @@ HTML
       answers: {},
       bookmarks: [],
       mistakes: [],
+      extraBooks: [],
+      extraPyqs: [],
       syllabus: {
         'SSC CGL Mains': [
-          { id: 'sc1', topic: 'Maths: Algebra, Trig & Geometry', done: false },
-          { id: 'sc2', topic: 'Maths: Percentage, Ratio, Profit/Loss & Time-Work', done: false },
-          { id: 'sc3', topic: 'Reasoning: Series, Coding, Syllogism & Analogy', done: false },
-          { id: 'sc4', topic: 'English: Error Spotting, Voice, Narration & Vocab', done: false }
+          { id: 'sc1', topic: 'Vocab: Phrasal Verbs, Prepositions & Idioms (PDFs)', done: false },
+          { id: 'sc2', topic: 'Vocab: OWS, Syno/Anto, Spellings & Homonyms', done: false },
+          { id: 'sc3', topic: 'Maths & Reasoning Drills (+3 / -1)', done: false }
         ],
         'AHC RO': [{ id: 's1', topic: 'UP GK, Translation & 50M Typing', done: false }],
         'UPSI': [{ id: 's6', topic: 'Mool Vidhi & Constitution', done: false }],
         'JEE': [{ id: 's7', topic: 'Physics, Chemistry & Maths', done: false }]
       },
       timetable: [
-        { id: 't1', slot: '06:30 – 08:30', task: 'Maths & Reasoning Formulas + Drills', done: false },
-        { id: 't2', slot: '09:30 – 11:30', task: 'SSC CGL Mains PYQ Arena + Revision Hub', done: false }
+        { id: 't1', slot: '06:30 – 08:30', task: 'Vocab PDFs Revision (Phrasal/OWS/Idioms)', done: false },
+        { id: 't2', slot: '09:30 – 11:30', task: 'PYQ Arena + Revision Hub', done: false }
       ],
       mainsDraft: '',
       typingText: '',
@@ -213,10 +229,10 @@ HTML
 
     let profileId = 'student_1';
     let isAdmin = false;
-    let activeTab = 'pyq';
+    let activeTab = 'books';
+    let bookCat = 'ALL';
     let subjectFilter = 'ALL';
-    let yearFilter = 'ALL';
-    let revFilter = 'ALL'; // ALL | BOOKMARKS | MISTAKES
+    let revFilter = 'ALL';
     let pendingDoc = null;
 
     const uKey = () => 'prepnova_v3_' + profileId;
@@ -229,6 +245,9 @@ HTML
     }
     let user = loadUser();
     function saveUser() { try { localStorage.setItem(uKey(), JSON.stringify(user)); } catch (e) {} }
+
+    const allBooks = () => [...BOOKS, ...(user.extraBooks || [])];
+    const allPyqs = () => [...PYQS, ...(user.extraPyqs || [])];
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -251,8 +270,7 @@ HTML
     function toggleAdmin() { isAdmin = !isAdmin; document.getElementById('adminBtn').textContent = isAdmin ? 'Admin ON' : 'Admin OFF'; render(); }
 
     document.getElementById('examSelect').addEventListener('change', (e) => {
-      user.exam = e.target.value;
-      subjectFilter = 'ALL'; yearFilter = 'ALL';
+      user.exam = e.target.value; bookCat = 'ALL'; subjectFilter = 'ALL';
       saveUser(); render();
     });
 
@@ -260,30 +278,23 @@ HTML
       const bmCount = (user.bookmarks || []).length;
       const mkCount = (user.mistakes || []).length;
       document.getElementById('navTabs').innerHTML = TABS.map(([id, en, hi]) => {
-        const baseLabel = user.lang === 'HI' ? hi : en;
         const badge = id === 'revision' ? ` (${bmCount + mkCount})` : '';
-        return `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${baseLabel}${badge}</button>`;
+        return `<button class="${activeTab === id ? 'active' : ''}" onclick="activeTab='${id}';render();">${user.lang === 'HI' ? hi : en}${badge}</button>`;
       }).join('');
     }
 
     function scanSensitive(text) {
       const flags = [];
-      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email address');
-      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Phone/numeric ID');
-      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Sensitive keyword');
+      if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) flags.push('Email');
+      if (/(?:\+?\d[\d\s-]{8,13}\d)/.test(text)) flags.push('Numeric ID');
+      if (/\b(bank|ifsc|account|card|cvv|password|otp|address)\b/i.test(text)) flags.push('Keyword');
       return flags;
     }
 
     function toggleBookmark(qid) {
       user.bookmarks = user.bookmarks || [];
-      if (user.bookmarks.includes(qid)) {
-        user.bookmarks = user.bookmarks.filter(x => x !== qid);
-        toast('Bookmark removed');
-      } else {
-        user.bookmarks.push(qid);
-        toast('Bookmarked for revision');
-      }
-      saveUser(); render();
+      user.bookmarks = user.bookmarks.includes(qid) ? user.bookmarks.filter(x => x !== qid) : [...user.bookmarks, qid];
+      saveUser(); toast('Updated bookmarks'); render();
     }
 
     function pickOption(q, oi) {
@@ -292,7 +303,7 @@ HTML
       user.answers[q.id] = oi;
       if (oi !== q.ans) {
         if (!user.mistakes.includes(q.id)) user.mistakes.push(q.id);
-        toast('Wrong — added to Revision Mistakes');
+        toast('Wrong — saved to Mistakes');
       } else {
         user.mistakes = user.mistakes.filter(x => x !== q.id);
         toast('Correct!');
@@ -305,7 +316,6 @@ HTML
       const hasPicked = picked !== undefined;
       const isBookmarked = (user.bookmarks || []).includes(q.id);
       const isMistake = (user.mistakes || []).includes(q.id);
-
       return `<div style="border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff">
         <div class="qhead">
           <div>
@@ -324,19 +334,13 @@ HTML
             if (oi === q.ans) cls += ' right';
             else if (oi === picked) cls += ' wrong';
           }
-          return `<button class="${cls}" onclick="pickOption(PYQS.find(x=>x.id==='${q.id}'),${oi})">${o}</button>`;
+          return `<button class="${cls}" onclick="pickOption(allPyqs().find(x=>x.id==='${q.id}'),${oi})">${o}</button>`;
         }).join('')}
-        ${hasPicked ? `<div class="exp">
-          <strong>${picked === q.ans ? '✓ Correct Answer' : '✕ Wrong'} — Answer:</strong> ${q.opts[q.ans]}<br/>
-          <strong>Explanation:</strong> ${q.exp}
-        </div>` : ''}
+        ${hasPicked ? `<div class="exp"><strong>${picked === q.ans ? '✓ Correct' : '✕ Wrong'} — Answer:</strong> ${q.opts[q.ans]}<br/><strong>Explanation:</strong> ${q.exp}</div>` : ''}
       </div>`;
     }
 
-    function clearMistake(qid) {
-      user.mistakes = (user.mistakes || []).filter(x => x !== qid);
-      saveUser(); toast('Cleared from mistakes'); render();
-    }
+    function clearMistake(qid) { user.mistakes = (user.mistakes || []).filter(x => x !== qid); saveUser(); render(); }
 
     function render() {
       renderNav();
@@ -351,96 +355,94 @@ HTML
       document.getElementById('heroExam').textContent = meta.label;
       document.getElementById('heroMarking').textContent = meta.marking;
 
-      const alerts = NOTIFS.filter(n => isAdmin || n.exam === user.exam);
-      const books = BOOKS.filter(b => isAdmin || b.exam === user.exam);
-      document.getElementById('kpiAlerts').textContent = alerts.length;
+      const books = allBooks().filter(b => isAdmin || b.exam === user.exam);
+      document.getElementById('kpiAlerts').textContent = NOTIFS.filter(n => isAdmin || n.exam === user.exam).length;
       document.getElementById('kpiBooks').textContent = books.length;
 
       const v = document.getElementById('view');
 
-      if (activeTab === 'pyq') {
-        const examPool = PYQS.filter(q => isAdmin || q.exam === user.exam);
-        const pool = examPool.filter(q =>
-          (subjectFilter === 'ALL' || q.subject === subjectFilter) &&
-          (yearFilter === 'ALL' || q.year === yearFilter)
-        );
+      if (activeTab === 'books') {
+        const cats = ['ALL', ...Array.from(new Set(books.map(b => b.category || 'Notes')))];
+        const filtered = books.filter(b => bookCat === 'ALL' || (b.category || 'Notes') === bookCat);
+        v.innerHTML = `<div class="toolbar">${cats.map(c => `<button class="btn ${bookCat === c ? 'btn-red' : 'btn-light'}" onclick="bookCat='${c}';render();">${c}</button>`).join('')}</div>
+          <div class="grid">${filtered.map(b => `<div class="card"><span class="pill">${b.category || b.exam}</span><h3 style="margin:8px 0 6px">${b.title}</h3><pre>${b.content}</pre></div>`).join('')}</div>`;
+      } else if (activeTab === 'pyq') {
+        const pool = allPyqs().filter(q => (isAdmin || q.exam === user.exam) && (subjectFilter === 'ALL' || q.subject === subjectFilter));
+        const subs = ['ALL', ...Array.from(new Set(allPyqs().map(q => q.subject)))];
         let right = 0, wrong = 0;
-        pool.forEach(q => {
-          const p = (user.answers || {})[q.id];
-          if (p === undefined) return;
-          if (p === q.ans) right++; else wrong++;
-        });
-        const netScore = (right * meta.pos - wrong * meta.neg).toFixed(1);
-        const subjects = ['ALL', 'Maths', 'Reasoning', 'English'];
-        const years = ['ALL', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
-
+        pool.forEach(q => { const p = (user.answers || {})[q.id]; if (p !== undefined) (p === q.ans ? right++ : wrong++); });
+        const net = (right * meta.pos - wrong * meta.neg).toFixed(1);
         v.innerHTML = `<div class="card">
-          <div class="qhead" style="margin-bottom:10px">
-            <strong>${meta.label} PYQ Bank &amp; Instant Practice (${pool.length} Qs)</strong>
-            <span class="pill">Net Score: ${netScore} (${right} ✓ / ${wrong} ✕)</span>
-          </div>
-          <div class="toolbar">
-            ${subjects.map(s => `<button class="btn ${subjectFilter === s ? 'btn-red' : 'btn-light'}" onclick="subjectFilter='${s}';render();">${s}</button>`).join('')}
-          </div>
-          <div class="toolbar">
-            ${years.map(yr => `<button class="btn ${yearFilter === yr ? 'btn-dark' : 'btn-light'}" onclick="yearFilter='${yr}';render();">${yr}</button>`).join('')}
-          </div>
-          ${pool.map((q, i) => renderQuestionCard(q, i, false)).join('') || '<p>No questions for this filter.</p>'}
-          <button class="btn btn-light" onclick="clearAttemptFilters()">Reset Current Attempt Marks</button>
+          <div class="qhead" style="margin-bottom:10px"><strong>PYQ &amp; Vocab Practice (${pool.length} Qs)</strong><span class="pill">Net: ${net} (${right}✓ / ${wrong}✕)</span></div>
+          <div class="toolbar">${subs.map(s => `<button class="btn ${subjectFilter === s ? 'btn-red' : 'btn-light'}" onclick="subjectFilter='${s}';render();">${s}</button>`).join('')}</div>
+          ${pool.map((q, i) => renderQuestionCard(q, i, false)).join('')}
         </div>`;
       } else if (activeTab === 'revision') {
-        const bmIds = user.bookmarks || [];
-        const mkIds = user.mistakes || [];
-        const targetIds = revFilter === 'BOOKMARKS' ? bmIds : revFilter === 'MISTAKES' ? mkIds : Array.from(new Set([...bmIds, ...mkIds]));
-        const items = PYQS.filter(q => targetIds.includes(q.id));
-
+        const bmIds = user.bookmarks || [], mkIds = user.mistakes || [];
+        const ids = revFilter === 'BOOKMARKS' ? bmIds : revFilter === 'MISTAKES' ? mkIds : Array.from(new Set([...bmIds, ...mkIds]));
+        const items = allPyqs().filter(q => ids.includes(q.id));
         v.innerHTML = `<div class="card">
-          <div class="qhead" style="margin-bottom:10px">
-            <strong>Revision Hub — Bookmarks (${bmIds.length}) &amp; Mistakes (${mkIds.length})</strong>
+          <div class="qhead" style="margin-bottom:10px"><strong>Revision Hub (${items.length})</strong>
             <div class="toolbar" style="margin:0">
-              <button class="btn ${revFilter === 'ALL' ? 'btn-red' : 'btn-light'}" onclick="revFilter='ALL';render()">All Saved</button>
-              <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-red' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks</button>
-              <button class="btn ${revFilter === 'MISTAKES' ? 'btn-red' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes</button>
+              <button class="btn ${revFilter === 'ALL' ? 'btn-red' : 'btn-light'}" onclick="revFilter='ALL';render()">All</button>
+              <button class="btn ${revFilter === 'BOOKMARKS' ? 'btn-red' : 'btn-light'}" onclick="revFilter='BOOKMARKS';render()">Bookmarks (${bmIds.length})</button>
+              <button class="btn ${revFilter === 'MISTAKES' ? 'btn-red' : 'btn-light'}" onclick="revFilter='MISTAKES';render()">Mistakes (${mkIds.length})</button>
             </div>
           </div>
-          ${items.length ? items.map((q, i) => renderQuestionCard(q, i, true)).join('') : '<p>Koi bookmarked ya wrong question save nahi hai abhi. PYQ Arena mein option click ya Bookmark dabao.</p>'}
+          ${items.map((q, i) => renderQuestionCard(q, i, true)).join('') || '<p>No saved questions yet.</p>'}
         </div>`;
-      } else if (activeTab === 'books') {
-        v.innerHTML = `<div class="grid">${books.map(b => `<div class="card"><span class="pill">${b.exam}</span><h3 style="margin:8px 0 6px">${b.title}</h3><pre>${b.content}</pre></div>`).join('')}</div>`;
       } else if (activeTab === 'alerts') {
-        v.innerHTML = `<div class="grid">${alerts.map(n => `<div class="card"><span class="pill">${n.exam} • ${n.type}</span><h3 style="margin:8px 0 6px">${n.title}</h3><p style="font-size:13px;color:#52525b">${n.summary}</p><a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
+        v.innerHTML = `<div class="grid">${NOTIFS.map(n => `<div class="card"><span class="pill">${n.exam}</span><h3 style="margin:8px 0">${n.title}</h3><p>${n.summary}</p><a href="${n.link}" target="_blank" rel="noopener noreferrer">Official Link ↗</a></div>`).join('')}</div>`;
       } else if (activeTab === 'syllabus') {
         const list = user.syllabus[user.exam] || [];
         const pct = list.length ? Math.round((list.filter(s => s.done).length / list.length) * 100) : 0;
-        v.innerHTML = `<div class="card"><div class="qhead"><strong>${meta.label} Syllabus</strong><strong style="color:#e11d2e">${pct}%</strong></div><div class="bar"><div style="width:${pct}%"></div></div>${list.map(s => `<label class="row" style="cursor:pointer"><span class="${s.done ? 'done' : ''}">${s.topic}</span><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${s.id}')" /></label>`).join('')}</div>`;
+        v.innerHTML = `<div class="card"><strong>${meta.label} Syllabus (${pct}%)</strong><div class="bar"><div style="width:${pct}%"></div></div>${list.map(s => `<label class="row"><span class="${s.done ? 'done' : ''}">${s.topic}</span><input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSyl('${s.id}')" /></label>`).join('')}</div>`;
       } else if (activeTab === 'plan') {
-        const pending = (user.syllabus[user.exam] || []).filter(s => !s.done);
-        v.innerHTML = `<div class="grid"><div class="card"><h3>Daily Timetable</h3>${user.timetable.map(t => `<label class="row" style="cursor:pointer"><span class="${t.done ? 'done' : ''}">${t.task}</span><span class="mono" style="font-size:12px">${t.slot} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${t.id}')" /></span></label>`).join('')}</div><div class="card"><h3>Auto Daily Plan</h3>${pending.map((p, i) => `<div class="row">${i+1}. ${p.topic}</div>`).join('') || '<p>All done!</p>'}</div></div>`;
+        v.innerHTML = `<div class="card"><h3>Daily Timetable</h3>${user.timetable.map(t => `<label class="row"><span class="${t.done ? 'done' : ''}">${t.task}</span><span class="mono">${t.slot} <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTime('${t.id}')" /></span></label>`).join('')}</div>`;
       } else if (activeTab === 'mains') {
-        const mw = user.mainsDraft.trim() ? user.mainsDraft.trim().split(/\s+/).length : 0;
-        const tw = user.typingText.trim() ? user.typingText.trim().split(/\s+/).length : 0;
-        v.innerHTML = `<div class="grid"><div class="card"><h3>Mains Draft (${mw} words)</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea></div><div class="card"><h3>Typing Practice (${tw} words)</h3><textarea rows="6" class="mono" oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea></div></div>`;
+        v.innerHTML = `<div class="grid"><div class="card"><h3>Mains Draft</h3><textarea rows="6" oninput="user.mainsDraft=this.value;saveUser();">${user.mainsDraft}</textarea></div><div class="card"><h3>Typing Practice</h3><textarea rows="6" class="mono" oninput="user.typingText=this.value;saveUser();">${user.typingText}</textarea></div></div>`;
       } else if (activeTab === 'vault') {
-        v.innerHTML = `<div class="card"><h3>Docs &amp; Privacy Scanner</h3><div class="grid" style="margin-bottom:10px"><input type="text" id="dName" placeholder="Doc title" /><input type="text" id="dNote" placeholder="Note" /></div><button class="btn btn-red" onclick="tryAddDoc()">Register Doc</button>${pendingDoc ? `<div class="warn">Warning: ${pendingDoc.flags.join(', ')}. <button class="btn btn-red" onclick="confirmDoc()">Confirm</button></div>` : ''}<div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono">${d.id}</span></div>`).join('')}</div></div>`;
+        v.innerHTML = `<div class="card"><h3>Docs &amp; Privacy Scanner</h3><div class="grid" style="margin-bottom:10px"><input type="text" id="dName" placeholder="Title" /><input type="text" id="dNote" placeholder="Note" /></div><button class="btn btn-red" onclick="tryAddDoc()">Register Doc</button>${pendingDoc ? `<div class="warn">Warning: ${pendingDoc.flags.join(', ')}. <button class="btn btn-red" onclick="confirmDoc()">Confirm</button></div>` : ''}<div style="margin-top:12px">${user.vaultDocs.map(d => `<div class="row"><strong>${d.name}</strong><span class="mono">${d.id}</span></div>`).join('')}</div></div>`;
       } else if (activeTab === 'backup') {
-        v.innerHTML = `<div class="card"><h3>JSON Backup &amp; Restore (${profileId})</h3><div class="toolbar"><button class="btn btn-dark" onclick="exportJson()">Export</button><button class="btn btn-red" onclick="restoreJson()">Restore</button></div><textarea id="bJson" rows="8" class="mono"></textarea></div>`;
+        v.innerHTML = `<div class="card">
+          <h3>JSON Backup, Bulk Import &amp; Restore (${profileId})</h3>
+          <p style="font-size:12.5px;color:#52525b">Paste JSON with <code>{"books":[...],"pyqs":[...]}</code> to bulk-add vocab/questions, or export/restore your profile.</p>
+          <div class="toolbar">
+            <button class="btn btn-dark" onclick="exportJson()">Export Profile</button>
+            <button class="btn btn-red" onclick="bulkMergeJson()">Bulk Merge Books/PYQs</button>
+            <button class="btn btn-light" onclick="restoreJson()">Restore Profile</button>
+          </div>
+          <textarea id="bJson" rows="9" class="mono" placeholder='{"books":[{"title":"Extra Vocab","category":"OWS","content":"..."}],"pyqs":[]}'></textarea>
+        </div>`;
       }
     }
 
-    function clearAttemptFilters() { user.answers = {}; user.mistakes = []; saveUser(); toast('Cleared attempt marks'); render(); }
     function toggleSyl(id) { user.syllabus[user.exam] = user.syllabus[user.exam].map(s => s.id === id ? { ...s, done: !s.done } : s); saveUser(); render(); }
     function toggleTime(id) { user.timetable = user.timetable.map(t => t.id === id ? { ...t, done: !t.done } : t); saveUser(); render(); }
     function tryAddDoc() {
-      const name = document.getElementById('dName').value.trim();
-      const note = document.getElementById('dNote').value.trim();
+      const name = document.getElementById('dName').value.trim(), note = document.getElementById('dNote').value.trim();
       if (!name) return;
       const flags = scanSensitive(name + ' ' + note);
       const doc = { id: 'doc_' + Date.now(), name, note, exam: user.exam };
-      if (flags.length) { pendingDoc = { doc, flags }; render(); }
-      else { user.vaultDocs.unshift(doc); saveUser(); toast('Saved'); render(); }
+      if (flags.length) { pendingDoc = { doc, flags }; render(); } else { user.vaultDocs.unshift(doc); saveUser(); toast('Saved'); render(); }
     }
     function confirmDoc() { if (pendingDoc) { user.vaultDocs.unshift(pendingDoc.doc); pendingDoc = null; saveUser(); toast('Saved'); render(); } }
     function exportJson() { document.getElementById('bJson').value = JSON.stringify({ profileId, data: user }, null, 2); toast('Exported'); }
+    function bulkMergeJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('bJson').value);
+        let addedB = 0, addedQ = 0;
+        if (Array.isArray(parsed.books)) {
+          user.extraBooks = [...(user.extraBooks || []), ...parsed.books.map((b, i) => ({ exam: 'SSC CGL Mains', id: 'eb_' + Date.now() + '_' + i, ...b }))];
+          addedB = parsed.books.length;
+        }
+        if (Array.isArray(parsed.pyqs)) {
+          user.extraPyqs = [...(user.extraPyqs || []), ...parsed.pyqs.map((q, i) => ({ exam: 'SSC CGL Mains', year: '2025', subject: 'Vocab', tag: 'Bulk', id: 'eq_' + Date.now() + '_' + i, ...q }))];
+          addedQ = parsed.pyqs.length;
+        }
+        saveUser(); toast(`Merged ${addedB} books, ${addedQ} PYQs`); render();
+      } catch (e) { toast('Invalid JSON'); }
+    }
     function restoreJson() {
       try {
         const parsed = JSON.parse(document.getElementById('bJson').value);
