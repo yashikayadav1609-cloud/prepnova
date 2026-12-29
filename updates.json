@@ -1,32 +1,111 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-12-29T18:32:00+05:30",
-  "meta": {
-    "exam": "AHC RO",
-    "negativeMarking": false,
-    "stages": ["Prelims", "Mains", "Typing"],
-    "cutoffEstimate": 149
-  },
-  "notifications": [
-    {
-      "id": "notif-ahc-ro-mains-2027",
-      "title": "AHC RO Mains Schedule & Typing Instructions",
-      "category": "Exam Alert",
-      "exam": "AHC RO",
-      "lastDate": "2027-02-15",
-      "officialUrl": "https://www.allahabadhighcourt.in/",
-      "summary": "Verify Stage-III 50M typing guidelines, translation/precis format, and admit card notice."
-    }
-  ],
   "books": [
     {
-      "id": "book-ahc-ro-hindi-notes",
-      "title": "AHC RO Mains: Official Correspondence & Precis Notes",
-      "exam": "AHC RO",
-      "author": "PREPNOVA Editorial",
-      "language": "Hindi / English",
-      "sourceUrl": "https://www.allahabadhighcourt.in/",
-      "content": "Shaskiya patra format: Patra, Paripatra, Ardh-Shaskiya Patra, Karyalay Adesh, and crisp 1/3rd precis structure."
+      "id": "u_pv_full",
+      "exam": "SSC CGL Mains",
+      "category": "Phrasal Verbs",
+      "title": "200 Most Repeated Phrasal Verbs (Complete PDF Set)",
+      "content": "1. Account for - Explain reason / answer for\n2. Add up - Make sense / be consistent\n3. Add up to - Amount to a total\n4. Admit of - Allow room for exceptions\n5. Amplify on - Elaborate or add detail\n6. Agree with - Same opinion / suitable\n7. Agree on - Reach mutual settlement\n8. Agree to - Accept proposal or terms\n9. Answer for - Be responsible for\n10. Ask about - Inquire about topic\n11. Ask after - Enquire about health\n12. Ask around - Ask several people\n13. Ask for - Demand or request\n14. Attend on - Take care of / serve\n15. Ask out - Invite on a date\n16. Ask over - Invite home\n17. Add on - Include extra\n18. Add to - Increase or contribute\n19. Allow for - Account for delays/margin\n20. Allow of - Permit / make possible\n21. Abide by - Obey rules or agreement\n23. Back out - Withdraw from agreement\n24. Back up - Support or encourage\n26. Bank upon / Count on - Rely on\n27. Bear down - Press down heavily\n28. Bear with - Be patient\n29. Bear out - Confirm / prove true\n30. Bear up - Stay strong in difficulty\n31. Blow out - Extinguish flame\n32. Blow over - Pass without harm\n33. Bound for - Heading to destination\n34. Break down - Stop working (machine)\n35. Break down - Lose emotional control\n36. Break into - Enter by force\n37. Break out - Start suddenly (disease/war)\n38. Break up - End / separate\n39. Bring about - Cause to happen\n40. Bring down - Reduce\n41. Bring forth - Produce / reveal\n42. Bring out - Publish / reveal\n43. Bring up - Raise child / issue\n44. Call at - Stop briefly at place\n45. Call around - Ask different people\n46. Call for - Demand\n47. Call off - Cancel\n48. Call on - Visit a person\n49. Call in - Summon / send for\n50. Call up - Recall memory\n51. Call upon - Formally appeal\n52. Carry away - Get overly excited\n53. Carry on - Continue\n54. Carry out - Complete / fulfill\n55. Carry off - Succeed in tough task\n56. Carry through - Sustain / persist\n57. Cash in on - Take advantage\n58. Catch up (with) - Match pace\n59. Clear someone of - Free from blame\n60. Come about - Happen\n61. Come across - Meet by chance\n62. Come off - Be successful\n63. Come out - Be announced/published\n64. Come up - Be raised for discussion\n65. Cordon off - Seal area\n66. Count on - Rely on\n67. Cope with - Manage\n68. Cut down - Reduce\n69. Cut in on - Give profit share\n70. Cut off - Disconnect / isolate\n71. Deal in - Trade in goods\n72. Deal out - Distribute\n73. Deal with - Handle person/situation\n74. Dispose of - Sell / get rid of\n75. Do away with - Abolish\n76. Drop in/by - Visit informally\n77. Drop out - Quit early\n78. Egg on - Urge / motivate\n79. Enter into - Start / join\n80. Fall back - Retreat\n81. Fall for - Fall in love / be tricked\n82. Fall out (with) - Quarrel\n83. Feel like - Be inclined to\n84. Fill out - Complete form\n85. Fill up - Fill completely\n86. Find out - Discover\n87. Fizzle out - Weaken gradually\n88. Gain on - Come close to\n89. Get along (with) - Friendly relation\n90. Get away with - Escape punishment\n91. Get over - Recover / overcome\n92. Get on - Make progress\n93. Get rid of - Dispose of\n94. Get through with - Finish task\n95. Give away - Donate / reveal secret\n96. Give in - Surrender\n97. Give out - Exhaust / distribute\n98. Give off - Emit smell/heat/light\n99. Give up - Quit\n100. Go about - Begin / deal with"
+    },
+    {
+      "id": "u_fp_full",
+      "exam": "SSC CGL Mains",
+      "category": "Fixed Prepositions",
+      "title": "Top 250 Fixed Prepositions (Complete PDF Set)",
+      "content": "ABOUT: Complain about, Enquire about\nAT: Adept, Aghast, Aim, Alarmed, Amazed, Amused, Angry (at thing), Astonished, Astounded, Beam, Cackle, Chortle, Gawk, Gaze, Giggle, Glance, Glare, Glower, Good, Grin, Guffaw, Jeer, Laugh, Look, Scoff, Scowl, Smile, Smirk, Sneer, Snicker, Snigger, Staggered, Stare, Surprised, Vexed\nBY: Abide\nFOR: Apply, Bound, Care, Charge, Compensate, Grateful, Hope, Pity, Responsible, Sorry\nFROM: Abstain, Absolve, Debar, Desist, Deter, Die (cause), Differ, Discharge, Dismiss, Emancipate, Escape, Exculpate, Exempt, Exonerate, Liberate, Part (person), Prevent, Prohibit, Protect, Refrain, Release, Stop\nIN: Abound, Believe, Blind (eye), Deal (trade), Engage, Indulge\nINTO: Divide, Enquire, Look\nOF: Abreast, Accuse, Acquit, Afraid, Apprise, Approve, Assure, Aware, Bereft, Boast, Certain, Cognizant, Confident, Conscious, Consist, Convict, Cure, Dearth, Deficiency, Deprive, Despoil, Destitute, Devoid, Die (disease), Dispose, Divest, Doubtful, Empty, Guilty, Hopeful, Ignorant, Inform, Jealous, Lack, Lame, Mindful, Observant, Paucity, Rob, Short, Shortage, Strip, Sure, Suspect, Vain, Void\nON/UPON: Act, Bent, Insist, Keen, Rely\nTO: Accede, Access, Acclimatized, Accord, Accustomed, Adapt, Addicted, Adjacent, Adjusted, Admit, Advantageous, Agree, Akin, Allergic, Allied, Amenable, Analogous, Appertain, Applicable, Apposite, Apply, Appropriate, Assent, Averse, Baneful, Belong, Beneficial, Blind (faults), Cling, Close, Committed, Compare, Complain, Conducive, Conform, Consent, Corresponding, Crucial, Dedicated, Detrimental, Devoted, Dutiful, Equal, Essential, Faithful, Familiar, Favourable, Germane, Grateful, Habituated, Harmful, Hazardous, Homologous, Hostile, Identical, Immune, Inclined, Indifferent, Inferior, Inimical, Injurious, Introduction, Inured, Junior, Keen, Known, Liable, Likeness, Linked, Look forward, Loyal, Married, Menace, Obedient, Object, Obliged, Pernicious, Pertaining, Pertinent, Preface, Prefer, Prelude, Profitable, Prologue, Prone, Related, Relevant, Senior, Sensitive, Similar, Susceptible, Tantamount, Threat, True, Used, Vulnerable\nWITH: Accord, Acquaint, Agree, Angry, Beset, Bored, Brimmed, Burdened, Busy, Charge, Combine, Commensurate, Compare, Comply, Congested, Consistent, Content, Crowded, Deal, Deluged, Dispense, Endowed, Familiar, Fed up, Filled, Gifted, Identical, Infested, Inundated, Loaded, Occupied, Overwhelmed, Part, Pleased, Replete, Satisfied, Swamped, Teeming, Thronged"
+    },
+    {
+      "id": "u_sc_full",
+      "exam": "SSC CGL Mains",
+      "category": "Science",
+      "title": "JM Express Science - Complete Revision",
+      "content": "CELL: Ribosome (protein factory) | Chloroplast (kitchen) | Mitochondria (ATP powerhouse) | Lysosome (suicide bag) | Golgi (traffic police) | ER (protein/lipid)\nDISCOVERIES: Nucleus - Robert Brown (1831) | DNA - Friedrich Miescher (1869) | Double-helix - Watson & Crick (1953) | Cell theory - Schleiden & Schwann\nVITAMINS: A (Night blindness) | B1 (Beri-beri) | B2 (Cheilosis) | B3 (Pellagra) | B5 (Burning feet) | B6 (Anaemia) | C (Scurvy) | D (Rickets) | E (Fertility) | K (Clotting)\nHEART: Fish 2 | Amphibians 3 | Reptiles 3 (Crocodile 4) | Birds 4 | Mammals 4\nBLOOD GROUPS: Karl Landsteiner (1901) | AB universal recipient | O universal donor\nCHEMISTRY: Blue vitriol (CuSO4) | Epsom salt (MgSO4) | Washing soda (Na2CO3) | POP (CaSO4.0.5H2O) | Gypsum (CaSO4.2H2O) | Laughing gas (N2O) | Slaked lime (Ca(OH)2)\nPHYSICS: Newton F=ma | EM Waves: Radio > Microwave > IR > Visible > UV > X-rays > Gamma | Convex: Hypermetropia | Concave: Myopia"
+    },
+    {
+      "id": "u_ca_full",
+      "exam": "SSC CGL Mains",
+      "category": 'Current Affairs',
+      "title": "UP-Prelims-26 Current Revision - Complete",
+      "content": "AWARDS: International Booker 2026 - Taiwan Travelogue | Pulitzer Fiction - Angel Down | Pulitzer History - We the People | Padma 2026 - 131 total (N. Rajam Padma Vibhushan) | Oscars 98th - One Battle after Another | Grammy 68th - Bad Bunny\nSUMMITS 2026: WEF 56th (Davos) | India AI Impact Summit (New Delhi) | BRICS 18th (New Delhi) | SCO 26th (Bishkek) | G7 52nd (France) | G20 21st (Miami) | COP31 (Antalya)\nHERITAGE: Sarnath (45th UNESCO site, Jul 2026)\nRAMSAR: 103 sites (Nov 2026)\nCENSUS 2027: 16th overall / 8th post-Independence, digital + self-enumeration\nUP BUDGET 2026-27: Rs 9,12,696.35 crore | GSDP est. Rs 39,75,500 crore"
+    }
+  ],
+  "pyqs": [
+    {
+      "id": "u_h1",
+      "year": "2025",
+      "subject": "Homonyms",
+      "exam": "SSC CGL Mains",
+      "tag": "Homonyms PDF",
+      "q": "Fill in the blank: '_____ record-keeping made it difficult for the agency to keep track of its clients.'",
+      "opts": ["Hazard", "Haphazard", "Hazarded", "Hazardous"],
+      "ans": 1,
+      "exp": "Haphazard means random, unorganized, or unplanned."
+    },
+    {
+      "id": "u_h2",
+      "year": "2025",
+      "subject": "Homonyms",
+      "exam": "SSC CGL Mains",
+      "tag": "Homonyms PDF",
+      "q": "Fill in the blank: 'Sunita always wears _____ clothes.'",
+      "opts": ["dissent", "descent", "decent", "distant"],
+      "ans": 2,
+      "exp": "Decent means respectable or appropriate."
+    },
+    {
+      "id": "u_h3",
+      "year": "2025",
+      "subject": "Homonyms",
+      "exam": "SSC CGL Mains",
+      "tag": "Homonyms PDF",
+      "q": "Fill in the blank: 'The cost of living continued to _____.'",
+      "opts": ["Sour", "Soar", "Shore", "Sore"],
+      "ans": 1,
+      "exp": "Soar means to rise steeply."
+    },
+    {
+      "id": "u_h4",
+      "year": "2025",
+      "subject": "Homonyms",
+      "exam": "SSC CGL Mains",
+      "tag": "Homonyms PDF",
+      "q": "Fill in the blank: 'Between Raima and Saima, the former is intelligent, while the _____ is beautiful.'",
+      "opts": ["Letter", "Later", "Latter", "Late"],
+      "ans": 2,
+      "exp": "Latter refers to the second of two mentioned."
+    },
+    {
+      "id": "u_sc1",
+      "year": "2026",
+      "subject": "Science",
+      "exam": "SSC CGL Mains",
+      "tag": "JM Express",
+      "q": "Which radioisotope is used for cancer radiotherapy?",
+      "opts": ["Sodium-24", "Cobalt-60", "Iodine-131", "Phosphorus-32"],
+      "ans": 1,
+      "exp": "Cobalt-60 is used in cancer treatment (radiotherapy)."
+    },
+    {
+      "id": "u_sc2",
+      "year": "2026",
+      "subject": "Science",
+      "exam": "SSC CGL Mains",
+      "tag": "JM Express",
+      "q": "Which reptile has a 4-chambered heart?",
+      "opts": ["Turtle", "Lizard", "Crocodile", "Chameleon"],
+      "ans": 2,
+      "exp": "Crocodile is the 4-chambered exception among reptiles."
+    },
+    {
+      "id": "u_ca1",
+      "year": "2026",
+      "subject": "Current Affairs",
+      "exam": "SSC CGL Mains",
+      "tag": "UP-Prelims-26",
+      "q": "Which site became India's 45th UNESCO World Heritage Site in July 2026?",
+      "opts": ["Ajanta Caves", "Sarnath", "Mahabalipuram", "Hampi"],
+      "ans": 1,
+      "exp": "Ancient Buddhist Site of Sarnath (Uttar Pradesh) was included on 25 July 2026."
     }
   ]
 }
